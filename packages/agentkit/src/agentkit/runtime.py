@@ -6,14 +6,13 @@ import asyncio
 import logging
 import os
 from collections.abc import Awaitable, Callable
-from typing import Any, TypeVar
+from typing import Any
 
 from rich.console import Console
 from rich.markdown import Markdown
 from rich.panel import Panel
 
 console = Console()
-T = TypeVar("T")
 
 
 def setup_logging() -> None:
@@ -37,7 +36,7 @@ def show(result: Any, title: str = "Result") -> None:
         console.print(Panel(Markdown(str(result)), title=title))
 
 
-def run_async(factory: Callable[[], Awaitable[T]]) -> T:
+def run_async[R](factory: Callable[[], Awaitable[R]]) -> R:
     return asyncio.run(factory())
 
 

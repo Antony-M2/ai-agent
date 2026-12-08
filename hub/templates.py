@@ -17,7 +17,7 @@ dependencies = [
 
 [project.scripts]
 {slug} = "{package}.main:app"
-
+{extra_scripts}
 [dependency-groups]
 dev = ["pytest==9.2.0", "pytest-asyncio==1.5.0"]
 
@@ -130,6 +130,7 @@ def render(agent: Agent) -> dict[str, str]:
         summary=esc, summary_escaped=esc, python=agent.stack.python, stack=agent.stack.name,
         rel_path=agent.rel_path, example=agent.example.replace('"', "'"),
         deps="\n".join(f'    "{d}",' for d in agent.deps),
+        extra_scripts="".join(f'{name} = "{target}"\n' for name, target in agent.extra_scripts.items()),
     )
     return {
         "pyproject.toml": PYPROJECT.format(**ctx, uv_settings=UV_COPY if agent.stack.key in COPY_STACKS else ""),

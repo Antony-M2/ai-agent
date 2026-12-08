@@ -11,7 +11,12 @@ from agno.db.sqlite import SqliteDb
 from agentkit import get_llm_config
 from agentkit.adapters import agno as ag
 from agentkit.tools import (
-    convert_currency, get_crypto_prices, get_exchange_rates, safe_tools, search_crypto, top_cryptocurrencies,
+    convert_currency,
+    get_crypto_prices,
+    get_exchange_rates,
+    safe_tools,
+    search_crypto,
+    top_cryptocurrencies,
 )
 
 AGENT = "finance-agent"

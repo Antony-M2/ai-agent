@@ -35,6 +35,7 @@ pytestmark = pytest.mark.live
     (t.top_adverse_reactions, {"drug_name": "metformin", "limit": 3}, lambda r: len(r["reactions"]) == 3),
     (t.search_clinical_trials, {"condition": "asthma", "limit": 2}, lambda r: len(r) >= 1),
     (t.search_remote_jobs, {"query": "python", "limit": 3}, lambda r: isinstance(r, list)),
+    (t.search_hn_jobs, {"query": "python", "limit": 3}, lambda r: r["thread"].startswith("Ask HN") and r["posts"]),
     (t.fetch_url, {"url": "https://en.wikipedia.org/wiki/Intelligent_agent", "max_chars": 500}, lambda r: r["text"]),
 ])
 def test_tool(fn, kwargs, check):

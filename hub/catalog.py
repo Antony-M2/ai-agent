@@ -29,6 +29,7 @@ class Agent:
     apis: list[str]
     example: str
     extra_deps: list[str] = field(default_factory=list)
+    extra_scripts: dict[str, str] = field(default_factory=dict)
 
     @property
     def package(self) -> str:

@@ -70,7 +70,7 @@ def schema_description(path: Path) -> str:
         ddl = [row[0] for row in con.execute("SELECT sql FROM sqlite_master WHERE type='table'")]
         samples = []
         for (table,) in con.execute("SELECT name FROM sqlite_master WHERE type='table'"):
-            rows = con.execute(f"SELECT * FROM {table} LIMIT 2").fetchall()  # noqa: S608 - table names from schema
+            rows = con.execute(f"SELECT * FROM {table} LIMIT 2").fetchall()
             samples.append(f"-- {table} sample rows: {rows}")
         return "\n".join(ddl + samples)
     finally:

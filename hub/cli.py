@@ -72,7 +72,7 @@ def _parallel(agents: list[Agent], fn, workers: int) -> list[tuple[Agent, bool, 
 
 def _report(results: list[tuple[Agent, bool, str, float]], title: str) -> None:
     table = Table("#", "agent", "result", "time", title=title)
-    for a, ok, out, secs in results:
+    for a, ok, _out, secs in results:
         table.add_row(str(a.number), a.slug, "[green]ok[/]" if ok else "[red]FAIL[/]", f"{secs:.0f}s")
     console.print(table)
     for a, ok, out, _ in results:

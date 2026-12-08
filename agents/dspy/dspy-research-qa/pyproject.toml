@@ -6,11 +6,12 @@ readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
     "agentkit",
-    "dspy==3.5.0",
+    "dspy[litellm]==3.5.0",
 ]
 
 [project.scripts]
 dspy-research-qa = "dspy_research_qa.main:app"
+dspy-research-qa-eval = "dspy_research_qa.agent:evaluate_cli"
 
 [dependency-groups]
 dev = ["pytest==9.2.0", "pytest-asyncio==1.5.0"]

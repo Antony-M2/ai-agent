@@ -16,8 +16,9 @@ def model(config: LLMConfig, name: str | None = None) -> Any:
 
 
 def _single(config: LLMConfig, name: str) -> Any:
-    from agents import OpenAIChatCompletionsModel, set_tracing_disabled
     from openai import AsyncOpenAI
+
+    from agents import OpenAIChatCompletionsModel, set_tracing_disabled
 
     if config.provider is not Provider.OPENAI:
         set_tracing_disabled(True)  # traces are uploaded to OpenAI and need an OpenAI key

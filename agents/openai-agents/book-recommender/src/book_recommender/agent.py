@@ -5,11 +5,10 @@ from __future__ import annotations
 import uuid
 from pathlib import Path
 
-from agents import Agent, Runner, SQLiteSession, function_tool
-
 from agentkit import get_llm_config
 from agentkit.adapters import openai_agents as oa
 from agentkit.tools import safe, search_books
+from agents import Agent, Runner, SQLiteSession, function_tool
 
 AGENT = "book-recommender"
 EXAMPLE = "I loved 'Sapiens' and 'Thinking, Fast and Slow'. What next?"

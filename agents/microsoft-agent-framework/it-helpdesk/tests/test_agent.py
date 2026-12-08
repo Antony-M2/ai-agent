@@ -25,7 +25,7 @@ def test_ticket_lifecycle(temp_db):
 
 @pytest.mark.llm
 async def test_multi_turn_session(temp_db):
-    first, second = await chat(["My VPN keeps disconnecting every 10 minutes on Windows. Please open a ticket.",
+    _first, second = await chat(["My VPN keeps disconnecting every 10 minutes on Windows. Please open a ticket.",
                                 "I tried that and it still drops. Please escalate the ticket to high priority."])
     assert tickets.search_tickets("VPN")
     assert second.strip()

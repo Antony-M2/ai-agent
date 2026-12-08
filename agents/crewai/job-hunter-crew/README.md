@@ -2,7 +2,7 @@
 
 > **Stack:** CrewAI · **Default tier:** `fast` · **Full documentation:** [docs/agents/job-hunter-crew.md](../../../docs/agents/job-hunter-crew.md)
 
-Finds live remote jobs that match a candidate profile and writes tailored application notes.
+Finds live jobs (HN 'Who is hiring?' + Remotive) that match a candidate profile and writes tailored application notes.
 
 ```bash
 cd agents/crewai/job-hunter-crew

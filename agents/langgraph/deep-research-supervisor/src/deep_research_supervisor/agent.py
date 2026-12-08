@@ -11,7 +11,12 @@ from langchain_core.tools import tool
 from agentkit import get_llm_config
 from agentkit.adapters import langchain as lc
 from agentkit.tools import (
-    get_wikipedia_page, safe_tools, search_arxiv, search_hackernews, search_openalex, search_wikipedia,
+    get_wikipedia_page,
+    safe_tools,
+    search_arxiv,
+    search_hackernews,
+    search_openalex,
+    search_wikipedia,
 )
 
 AGENT = "deep-research-supervisor"

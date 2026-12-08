@@ -5,11 +5,10 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
-from agents import Agent, Runner, function_tool
-
 from agentkit import get_llm_config
 from agentkit.adapters import openai_agents as oa
 from agentkit.tools import convert_currency, get_weather_for_place, public_holidays, safe
+from agents import Agent, Runner, function_tool
 
 AGENT = "travel-concierge-handoffs"
 EXAMPLE = "I'm flying to Tokyo next week: weather, 500 USD in JPY, and any public holidays?"
@@ -27,7 +26,7 @@ def build() -> Agent:
                          [get_weather_for_place], "Weather forecasts for a destination")
     money = specialist("Currency specialist", "Convert amounts at the latest ECB rate; mention the rate date.",
                        [convert_currency], "Currency conversion and exchange rates")
-    holidays = specialist(f"Holiday specialist", f"Today is {date.today()}. List public holidays in the "
+    holidays = specialist("Holiday specialist", f"Today is {date.today()}. List public holidays in the "
                           "traveller's window and explain the impact (closures, crowds).",
                           [public_holidays], "Public holidays in a country")
     triage = Agent(

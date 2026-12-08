@@ -11,8 +11,14 @@ from langchain_core.messages import HumanMessage
 from agentkit import get_llm_config
 from agentkit.adapters import langchain as lc
 from agentkit.tools import (
-    convert_currency, current_time, geocode_place, get_country_info, get_weather_forecast, public_holidays,
-    safe_tools, search_wikipedia,
+    convert_currency,
+    current_time,
+    geocode_place,
+    get_country_info,
+    get_weather_forecast,
+    public_holidays,
+    safe_tools,
+    search_wikipedia,
 )
 
 AGENT = "travel-planner"

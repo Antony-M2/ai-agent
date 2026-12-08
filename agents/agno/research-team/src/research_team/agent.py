@@ -11,7 +11,12 @@ from agno.team import Team, TeamMode
 from agentkit import get_llm_config
 from agentkit.adapters import agno as ag
 from agentkit.tools import (
-    get_wikipedia_page, safe_tools, search_arxiv, search_hackernews, search_openalex, search_wikipedia,
+    get_wikipedia_page,
+    safe_tools,
+    search_arxiv,
+    search_hackernews,
+    search_openalex,
+    search_wikipedia,
 )
 
 AGENT = "research-team"

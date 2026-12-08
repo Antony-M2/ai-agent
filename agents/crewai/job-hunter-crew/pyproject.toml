@@ -1,7 +1,7 @@
 [project]
 name = "job-hunter-crew"
 version = "1.0.0"
-description = "Finds live remote jobs that match a candidate profile and writes tailored application notes."
+description = "Finds live jobs (HN 'Who is hiring?' + Remotive) that match a candidate profile and writes tailored application notes."
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [

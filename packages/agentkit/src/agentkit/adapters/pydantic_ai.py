@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import os
 from typing import Any
 
 from agentkit.config import LLMConfig, Provider, Reasoning
+
+os.environ.setdefault("PYDANTIC_AI_NO_BANNER", "1")  # no observability advert on stdout
 
 
 def _model(config: LLMConfig, name: str) -> Any:

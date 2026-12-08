@@ -138,7 +138,7 @@ def find_free_slots(start_date: str, end_date: str, duration_minutes: int, atten
         cursor = datetime.combine(day, time(0, 0), UTC)
         while cursor.date() == day and len(slots) < max_slots:
             end = cursor + length
-            in_hours = all(WORK_START <= cursor.astimezone(z).time() and end.astimezone(z).time() <= WORK_END
+            in_hours = all(cursor.astimezone(z).time() >= WORK_START and end.astimezone(z).time() <= WORK_END
                            and cursor.astimezone(z).date() == end.astimezone(z).date() for z in zones)
             free = not any(s < end and cursor < e for s, e, _ in busy)
             if in_hours and free:

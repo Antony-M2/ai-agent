@@ -73,9 +73,9 @@ CATALOG: dict[Provider, ProviderSpec] = {
             Tier.BALANCED: "gemini-3.6-flash",
             Tier.REASONING: "gemini-pro-latest",
         },
-        # Each Gemini model has its own free-tier daily quota, so a long chain keeps agents running.
-        fallbacks=("gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-2.5-flash-lite",
-                   "gemma-4-31b-it"),
+        # Each Gemini model has its own free-tier daily quota, so a chain keeps agents running when one is
+        # exhausted or overloaded. (gemini-2.5-* were retired on 2026-12-01 and are not used.)
+        fallbacks=("gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemma-4-31b-it"),
         docs_url="https://ai.google.dev/gemini-api/docs/models",
     ),
     Provider.OPENAI: ProviderSpec(

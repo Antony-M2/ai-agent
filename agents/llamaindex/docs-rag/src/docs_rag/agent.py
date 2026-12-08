@@ -26,7 +26,7 @@ PERSIST = HERE / ".data" / "index"
 def corpus_files() -> list[Path]:
     if custom := env("DOCS_RAG_DIR"):
         return sorted(Path(custom).expanduser().rglob("*.md"))
-    files = sorted((REPO / "docs").rglob("*.md")) + [REPO / "README.md"]
+    files = [*sorted((REPO / "docs").rglob("*.md")), REPO / "README.md"]
     return [f for f in files if f.is_file()]
 
 
@@ -60,7 +60,7 @@ def get_index() -> VectorStoreIndex:
     return index
 
 
-def build():  # noqa: ANN201 - LlamaIndex query engine
+def build():
     cfg = get_llm_config(AGENT, default_tier="fast")
     return get_index().as_query_engine(llm=li.llm(cfg), similarity_top_k=6)
 

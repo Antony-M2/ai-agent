@@ -10,7 +10,12 @@ from llama_index.core.tools import FunctionTool
 from agentkit import get_llm_config
 from agentkit.adapters import llamaindex as li
 from agentkit.tools import (
-    convert_currency, current_time, get_exchange_rates, get_historical_rates, get_world_bank_indicator, safe_tools,
+    convert_currency,
+    current_time,
+    get_exchange_rates,
+    get_historical_rates,
+    get_world_bank_indicator,
+    safe_tools,
 )
 
 AGENT = "finance-function-agent"

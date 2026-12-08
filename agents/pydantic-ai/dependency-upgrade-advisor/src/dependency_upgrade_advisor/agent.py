@@ -64,7 +64,7 @@ def version_table(text: str) -> str:
             continue
         try:
             info = get_pypi_package(req["name"])
-        except Exception as exc:  # noqa: BLE001 - report and continue
+        except Exception as exc:
             rows.append(f"{req['name']} | {req['version']} | ? | ? | lookup failed: {exc} | |")
             continue
         rows.append(f"{req['name']} | {req['version']} | {info['latest_version']} | "

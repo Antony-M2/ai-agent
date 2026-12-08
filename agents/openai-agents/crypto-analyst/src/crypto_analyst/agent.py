@@ -2,15 +2,20 @@
 
 from __future__ import annotations
 
-from agents import (
-    Agent, GuardrailFunctionOutput, InputGuardrailTripwireTriggered, RunContextWrapper, Runner, function_tool,
-    input_guardrail,
-)
 from pydantic import BaseModel
 
 from agentkit import get_llm_config
 from agentkit.adapters import openai_agents as oa
 from agentkit.tools import get_crypto_prices, safe, search_crypto, top_cryptocurrencies
+from agents import (
+    Agent,
+    GuardrailFunctionOutput,
+    InputGuardrailTripwireTriggered,
+    RunContextWrapper,
+    Runner,
+    function_tool,
+    input_guardrail,
+)
 
 AGENT = "crypto-analyst"
 EXAMPLE = "How are the top 5 coins doing today?"

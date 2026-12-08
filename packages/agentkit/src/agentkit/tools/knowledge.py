@@ -94,14 +94,58 @@ def search_books(query: str, limit: int = 5) -> list[dict[str, Any]]:
 def get_country_info(name: str) -> dict[str, Any]:
     """Get facts about a country: capital, population, area, region, languages, currencies, timezones.
 
+    Uses REST Countries; if it is unavailable, falls back to the World Bank country API (fewer fields).
+
     Args:
         name: Country name or ISO code, e.g. "Japan" or "JP".
     """
+    try:
+        return _restcountries(name)
+    except ToolError as exc:
+        fallback = _worldbank_country(name)
+        fallback["note"] = f"REST Countries unavailable ({str(exc)[:120]}); World Bank data shown."
+        return fallback
+
+
+# Common names that the World Bank spells differently (it uses e.g. "Korea, Rep." and "Turkiye").
+_COUNTRY_ALIASES = {
+    "south korea": "KOR", "north korea": "PRK", "turkey": "TUR", "usa": "USA", "us": "USA", "america": "USA",
+    "uk": "GBR", "britain": "GBR", "great britain": "GBR", "england": "GBR", "russia": "RUS", "laos": "LAO",
+    "syria": "SYR", "czech republic": "CZE", "ivory coast": "CIV", "vietnam": "VNM", "iran": "IRN",
+    "egypt": "EGY", "venezuela": "VEN", "slovakia": "SVK", "kyrgyzstan": "KGZ", "macedonia": "MKD",
+}
+
+
+def _norm(text: str) -> str:
+    return "".join(ch for ch in text.lower() if ch.isalnum())
+
+
+def _match_country(items: list[dict[str, Any]], name: str, names: Any) -> dict[str, Any] | None:
+    """Best match for ``name`` among ``items``; ``names(item)`` yields the item's codes and names.
+
+    Matching ignores case, spaces and punctuation; exact matches win over substring matches.
+    """
+    alias = _COUNTRY_ALIASES.get(name.strip().lower())
+    wanted = _norm(alias or name)
+    for exact in (True, False):
+        for item in items:
+            candidates = [_norm(n) for n in names(item) if n]
+            if (wanted in candidates) if exact else any(wanted in c for c in candidates):
+                return item
+    return None
+
+
+def _restcountries(name: str) -> dict[str, Any]:
     fields = "name,cca2,cca3,capital,population,area,region,subregion,languages,currencies,timezones,latlng,borders"
     url = (f"https://restcountries.com/v3.1/alpha/{name}" if len(name) in (2, 3) and name.isupper()
            else f"https://restcountries.com/v3.1/name/{name}")
     data = get_json(url, params={"fields": fields})
-    item = data[0] if isinstance(data, list) else data
+    items = data if isinstance(data, list) else [data]
+    # The legacy v3.1 endpoint may redirect to a full dataset dump: pick the right country client-side.
+    item = _match_country(items, name, lambda c: [c.get("cca2"), c.get("cca3"), c["name"].get("common"),
+                                                 c["name"].get("official"), *(c.get("altSpellings") or [])])
+    if item is None:
+        raise ToolError(f"Country {name!r} not found in REST Countries")
     return {
         "name": item["name"]["common"], "official_name": item["name"].get("official"),
         "iso2": item.get("cca2"), "iso3": item.get("cca3"), "capital": item.get("capital"),
@@ -110,4 +154,26 @@ def get_country_info(name: str) -> dict[str, Any]:
         "languages": list((item.get("languages") or {}).values()),
         "currencies": {k: v.get("name") for k, v in (item.get("currencies") or {}).items()},
         "timezones": item.get("timezones"), "latlng": item.get("latlng"), "borders": item.get("borders"),
+        "source": "https://restcountries.com",
+    }
+
+
+def _worldbank_country(name: str) -> dict[str, Any]:
+    data = get_json("https://api.worldbank.org/v2/country", params={"format": "json", "per_page": 400})
+    countries = [c for c in data[1] if c["region"]["id"] != "NA"]  # drop aggregates such as "World"
+    item = _match_country(countries, name, lambda c: [c["iso2Code"], c["id"], c["name"]])
+    if item is None:
+        raise ToolError(f"Country {name!r} not found")
+    population = None
+    try:
+        values = get_json(f"https://api.worldbank.org/v2/country/{item['id']}/indicator/SP.POP.TOTL",
+                          params={"format": "json", "mrnev": 1})
+        population = values[1][0]["value"] if len(values) > 1 and values[1] else None
+    except ToolError:
+        pass
+    return {
+        "name": item["name"], "iso2": item["iso2Code"], "iso3": item["id"], "capital": [item["capitalCity"]],
+        "population": population, "region": item["region"]["value"], "income_level": item["incomeLevel"]["value"],
+        "latlng": [float(item["latitude"] or 0), float(item["longitude"] or 0)],
+        "source": "https://data.worldbank.org",
     }

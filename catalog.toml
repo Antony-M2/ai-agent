@@ -82,13 +82,13 @@ deps = ["agent-framework-core==1.26.0", "agent-framework-openai==1.18.2"]
 name = "MCP (FastMCP)"
 python = "3.14"
 url = "https://gofastmcp.com"
-deps = ["fastmcp==4.2.7", "pydantic-ai-slim[google,openai,anthropic,groq,mcp]==2.79.0"]
+deps = ["fastmcp==4.2.5", "pydantic-ai-slim[google,openai,anthropic,groq,mcp]==2.79.0"]
 
 [stacks.dspy]
 name = "DSPy"
 python = "3.14"
 url = "https://dspy.ai"
-deps = ["dspy==3.5.0"]
+deps = ["dspy[litellm]==3.5.0"]
 
 # ---------------------------------------------------------------------------------------------
 # Agents. `apis` = real services the agent talks to. `extra_deps` = pinned extras on top of the stack.
@@ -265,10 +265,10 @@ slug = "job-hunter-crew"
 stack = "crewai"
 title = "Job Hunter Crew"
 tier = "fast"
-summary = "Finds live remote jobs that match a candidate profile and writes tailored application notes."
+summary = "Finds live jobs (HN 'Who is hiring?' + Remotive) that match a candidate profile and writes tailored application notes."
 use_case = "Recruiting / job-matching assistants."
 pattern = "Sequential crew: sourcer -> matcher -> coach"
-apis = ["Remotive jobs API"]
+apis = ["Hacker News 'Who is hiring?' (Algolia)", "Remotive jobs API"]
 example = "Python developer with 4 years of FastAPI and LLM experience"
 
 [[agents]]
@@ -627,7 +627,8 @@ summary = "A FastMCP server exposing weather, Wikipedia, FX, arXiv and vulnerabi
 use_case = "MCP server development (fast-growing Upwork skill)."
 pattern = "FastMCP server (tools + resource + prompt)"
 apis = ["Open-Meteo", "Wikipedia", "Frankfurter", "arXiv", "OSV"]
-example = "serve"
+example = "selftest"
+extra_scripts = { "mcp-tools-server-serve" = "mcp_tools_server.server:main" }
 
 [[agents]]
 slug = "mcp-client-agent"
@@ -650,3 +651,4 @@ use_case = "Optimisable LLM programs instead of prompt strings."
 pattern = "dspy.ReAct + Signature + Evaluate"
 apis = ["Wikipedia"]
 example = "Who directed the film that won the Academy Award for Best Picture in 2020?"
+extra_scripts = { "dspy-research-qa-eval" = "dspy_research_qa.agent:evaluate_cli" }

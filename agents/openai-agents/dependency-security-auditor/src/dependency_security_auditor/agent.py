@@ -5,12 +5,12 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Literal
 
-from agents import Agent, Runner, function_tool
 from pydantic import BaseModel
 
 from agentkit import get_llm_config
 from agentkit.adapters import openai_agents as oa
 from agentkit.tools import check_vulnerabilities, get_pypi_package, parse_requirements, safe
+from agents import Agent, Runner, function_tool
 
 AGENT = "dependency-security-auditor"
 SAMPLE = Path(__file__).parent / "requirements-sample.txt"

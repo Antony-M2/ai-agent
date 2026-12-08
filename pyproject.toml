@@ -36,7 +36,9 @@ package = true
 line-length = 120
 target-version = "py313"
 extend-exclude = [".cache"]
+src = [".", "packages/agentkit/src", "agents/*/*/src"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
-ignore = ["RUF001", "RUF002", "RUF003", "E501"]
+ignore = ["RUF001", "RUF002", "RUF003", "E501", "B008"]  # B008: typer.Option defaults are idiomatic
+

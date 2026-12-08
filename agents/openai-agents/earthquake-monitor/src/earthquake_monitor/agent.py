@@ -4,11 +4,10 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from agents import Agent, Runner, function_tool
-
 from agentkit import get_llm_config
 from agentkit.adapters import openai_agents as oa
 from agentkit.tools import geocode_place, recent_earthquakes, safe
+from agents import Agent, Runner, function_tool
 
 AGENT = "earthquake-monitor"
 EXAMPLE = "Any earthquakes above magnitude 4 near Tokyo in the last 30 days?"

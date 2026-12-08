@@ -6,12 +6,13 @@ readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
     "agentkit",
-    "fastmcp==4.2.7",
+    "fastmcp==4.2.5",
     "pydantic-ai-slim[google,openai,anthropic,groq,mcp]==2.79.0",
 ]
 
 [project.scripts]
 mcp-tools-server = "mcp_tools_server.main:app"
+mcp-tools-server-serve = "mcp_tools_server.server:main"
 
 [dependency-groups]
 dev = ["pytest==9.2.0", "pytest-asyncio==1.5.0"]
