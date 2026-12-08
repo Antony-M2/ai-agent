@@ -150,7 +150,7 @@ tier = "fast"
 summary = "Builds a day-by-day itinerary using live weather, public holidays, country facts and currency rates."
 use_case = "Travel-agency assistants (a frequent Upwork request)."
 pattern = "ReAct agent (create_agent) with typed tools + fallback middleware"
-apis = ["Open-Meteo", "Nager.Date", "REST Countries", "Frankfurter (ECB rates)"]
+apis = ["Open-Meteo", "Nager.Date", "mledoze/countries dataset", "Frankfurter (ECB rates)"]
 example = "Plan 3 days in Lisbon next week for a traveller from India with a 900 EUR budget."
 verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
@@ -413,12 +413,12 @@ slug = "country-analyst"
 stack = "pydantic-ai"
 title = "Country Economic Briefing"
 tier = "fast"
-summary = "Combines REST Countries facts with World Bank indicators into a typed economic briefing."
+summary = "Combines country facts (open countries dataset) with World Bank indicators into a typed economic briefing."
 use_case = "Economic / market-entry research."
 pattern = "Agent + parallel tool calls + typed output"
-apis = ["REST Countries", "World Bank"]
+apis = ["mledoze/countries dataset", "World Bank", "Open-Meteo geocoding"]
 example = "Vietnam"
-verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls. The test sandbox blocks REST Countries' file host, so the World Bank fallback supplied the country facts."
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls. Re-run after REST Countries retired its keyless API: facts from the countries dataset, population and indicators from the World Bank."
 
 [[agents]]
 slug = "invoice-extractor"

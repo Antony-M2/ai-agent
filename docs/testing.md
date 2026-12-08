@@ -44,9 +44,8 @@ On 2026-12-08:
   customer-support refund approval interrupt, memory across sessions (memory-companion, weather-briefing),
   ticket creation with troubleshooting notes (it-helpdesk), the trade guardrail (crypto-analyst), agent transfers
   (adk-trip-coordinator), and a DSPy dev-set evaluation (80%);
-- the test sandbox blocked a few hosts (GitHub's user and search endpoints, REST Countries' file host), so
-  recruiter-crew reported insufficient data and country-analyst used its World Bank fallback; both work
-  normally with ordinary internet access;
+- the test sandbox blocked GitHub's user and search endpoints, so recruiter-crew reported insufficient data;
+  it works normally with ordinary internet access (CI runs its tests on GitHub);
 - the dev container image was built and `post-create.sh`, `hub sync` and `hub test` were run inside it.
 
 Each agent's documentation page has a *Verification* section with what was checked.

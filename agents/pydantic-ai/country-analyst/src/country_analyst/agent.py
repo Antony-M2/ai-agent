@@ -1,4 +1,4 @@
-"""Country Economic Briefing - REST Countries + World Bank indicators (parallel tool calls) -> typed briefing."""
+"""Country Economic Briefing - country facts + World Bank indicators (parallel tool calls) -> typed briefing."""
 
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ class CountryBriefing(BaseModel):
     strengths: list[str]
     risks: list[str]
     market_entry_takeaway: str
-    sources: list[str] = ["https://restcountries.com", "https://data.worldbank.org"]
+    sources: list[str] = ["https://github.com/mledoze/countries", "https://data.worldbank.org"]
 
 
 def build() -> Agent[None, CountryBriefing]:

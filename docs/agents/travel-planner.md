@@ -20,7 +20,7 @@ Travel Planner - a ReAct agent (``langchain.agents.create_agent``) with live tra
 
 - Open-Meteo
 - Nager.Date
-- REST Countries
+- mledoze/countries dataset
 - Frankfurter (ECB rates)
 
 Shared tools used (see [tools reference](../tools.md)):

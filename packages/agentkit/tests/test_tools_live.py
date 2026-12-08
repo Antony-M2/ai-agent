@@ -22,7 +22,10 @@ pytestmark = pytest.mark.live
     (t.convert_currency, {"amount": 100, "from_currency": "EUR", "to_currency": "USD"}, lambda r: r["result"] > 0),
     (t.get_crypto_prices, {"coin_ids": "bitcoin"}, lambda r: "bitcoin" in r),
     (t.get_world_bank_indicator, {"country_code": "IN", "indicator": "gdp", "years": 3}, lambda r: r["values"]),
-    (t.get_country_info, {"name": "Japan"}, lambda r: r["capital"] == ["Tokyo"]),
+    (t.get_country_info, {"name": "Japan"},
+     lambda r: r["capital"] == ["Tokyo"] and r["capital_timezone"] == "Asia/Tokyo" and r["population"] > 100_000_000
+     and r["currencies"] == {"JPY": "Japanese yen"} and "note" not in r),
+    (t.get_country_info, {"name": "Kosovo"}, lambda r: r["iso2"] == "XK" and r["population"] > 1_000_000),
     (t.define_word, {"word": "agent"}, lambda r: r and r[0]["definitions"]),
     (t.search_books, {"query": "deep learning", "limit": 2}, lambda r: len(r) == 2),
     (t.get_github_repo, {"repo": "Antony-M2/ai-agent"}, lambda r: r["full_name"].lower() == "antony-m2/ai-agent"),
