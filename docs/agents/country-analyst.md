@@ -4,7 +4,7 @@
 
 > **Framework:** [Pydantic AI](https://ai.pydantic.dev) · **Default tier:** `fast` · **Folder:** [`agents/pydantic-ai/country-analyst`](../../agents/pydantic-ai/country-analyst) · **Python:** 3.14
 
-Combines REST Countries facts with World Bank indicators into a typed economic briefing.
+Combines country facts (open countries dataset) with World Bank indicators into a typed economic briefing.
 
 ## Use case
 
@@ -14,12 +14,13 @@ Economic / market-entry research.
 
 **Pattern:** Agent + parallel tool calls + typed output
 
-Country Economic Briefing - REST Countries + World Bank indicators (parallel tool calls) -> typed briefing.
+Country Economic Briefing - country facts + World Bank indicators (parallel tool calls) -> typed briefing.
 
 ## Real-world data
 
-- REST Countries
+- mledoze/countries dataset
 - World Bank
+- Open-Meteo geocoding
 
 Shared tools used (see [tools reference](../tools.md)):
 
@@ -69,7 +70,7 @@ uv run pytest -m llm       # end-to-end run against the configured LLM
 
 ## Verification
 
-Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls. The test sandbox blocks REST Countries' file host, so the World Bank fallback supplied the country facts.
+Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls. Re-run after REST Countries retired its keyless API: facts from the countries dataset, population and indicators from the World Bank.
 
 ## Other Pydantic AI agents
 

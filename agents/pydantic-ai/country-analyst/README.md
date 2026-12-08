@@ -2,7 +2,7 @@
 
 > **Stack:** Pydantic AI · **Default tier:** `fast` · **Full documentation:** [docs/agents/country-analyst.md](../../../docs/agents/country-analyst.md)
 
-Combines REST Countries facts with World Bank indicators into a typed economic briefing.
+Combines country facts (open countries dataset) with World Bank indicators into a typed economic briefing.
 
 ```bash
 cd agents/pydantic-ai/country-analyst

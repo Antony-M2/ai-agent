@@ -474,7 +474,7 @@ Used by: [Book Recommender](agents/book-recommender.md)
 
 ### get_country_info
 
-Get facts about a country: capital, population, area, region, languages, currencies, timezones. Uses REST Countries; if it is unavailable, falls back to the World Bank country API (fewer fields).
+Get facts about a country: capital, population, area, region, languages, currencies, borders, time zone. Facts come from the open mledoze/countries dataset (the data REST Countries was built on), population from the World Bank (latest year) and the capital's time zone from Open-Meteo. If the dataset cannot be fetched, World Bank data is returned (fewer fields).
 
 | Argument | Description |
 |---|---|

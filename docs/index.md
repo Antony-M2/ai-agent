@@ -14,7 +14,7 @@ Guides: [Architecture](architecture.md) · [agentkit LLM driver](agentkit.md) ·
 | 2 | [SQL Data Analyst](agents/sql-analyst.md) | LangGraph | Schema inspection -> generate SQL -> execute -> repair loop on error -> answer | SQLite (local sample DB, generated on first run) | ✅ |
 | 3 | [Customer Support Agent](agents/customer-support.md) | LangGraph | Router node + tool-calling node + interrupt() for refund approval + SQLite checkpointer | SQLite orders DB, Local policy knowledge base | ✅ |
 | 4 | [GitHub PR Reviewer](agents/pr-reviewer.md) | LangGraph | Fetch PR -> per-file review (map) -> aggregate verdict (reduce) with structured output | GitHub REST API | ✅ |
-| 5 | [Travel Planner](agents/travel-planner.md) | LangGraph | ReAct agent (create_agent) with typed tools + fallback middleware | Open-Meteo, Nager.Date, REST Countries, Frankfurter (ECB rates) | ✅ |
+| 5 | [Travel Planner](agents/travel-planner.md) | LangGraph | ReAct agent (create_agent) with typed tools + fallback middleware | Open-Meteo, Nager.Date, mledoze/countries dataset, Frankfurter (ECB rates) | ✅ |
 | 6 | [Deep Research (Supervisor Multi-Agent)](agents/deep-research-supervisor.md) | LangGraph | Supervisor graph with sub-agents exposed as tools (agents-as-tools) | Wikipedia, arXiv, OpenAlex, Hacker News | ✅ |
 | 7 | [Inbox Triage & Reply Drafter](agents/email-triage.md) | LangGraph | Batch graph: classify (structured output) -> conditional draft -> persist | Local .eml mailbox (sample included), Optional SMTP/IMAP | ✅ |
 | 8 | [B2B Lead Qualifier](agents/lead-qualifier.md) | LangGraph | Research tools -> structured scoring (Pydantic schema) -> outreach draft | Wikipedia, GitHub, Hacker News | ✅ |
@@ -36,7 +36,7 @@ Guides: [Architecture](architecture.md) · [agentkit LLM driver](agentkit.md) ·
 | 24 | [Academic Paper Finder](agents/paper-finder.md) | Pydantic AI | Agent with typed output_type (list of Paper models) | OpenAlex, arXiv, Crossref | ✅ |
 | 25 | [Drug Information Assistant](agents/drug-info.md) | Pydantic AI | Agent + tools + typed DrugSummary output | openFDA | ✅ |
 | 26 | [Clinical Trials Finder](agents/clinical-trials-finder.md) | Pydantic AI | Agent + deps (dependency injection) + typed output | ClinicalTrials.gov v2 | ✅ |
-| 27 | [Country Economic Briefing](agents/country-analyst.md) | Pydantic AI | Agent + parallel tool calls + typed output | REST Countries, World Bank | ✅ |
+| 27 | [Country Economic Briefing](agents/country-analyst.md) | Pydantic AI | Agent + parallel tool calls + typed output | mledoze/countries dataset, World Bank, Open-Meteo geocoding | ✅ |
 | 28 | [Invoice Data Extractor](agents/invoice-extractor.md) | Pydantic AI | Structured extraction with output validator + retry | Local PDF/text files (sample generated) | ✅ |
 | 29 | [Dependency Upgrade Advisor](agents/dependency-upgrade-advisor.md) | Pydantic AI | Agent + tools + typed UpgradePlan | PyPI, GitHub releases | ✅ |
 | 30 | [Stack Overflow Debugging Helper](agents/stackoverflow-helper.md) | Pydantic AI | Agent + tools + streamed text output | Stack Exchange API | ✅ |
@@ -113,7 +113,7 @@ Python 3.14 · pinned: `pydantic-ai-slim[google,openai,anthropic,groq]==2.79.0`
 - [24. Academic Paper Finder](agents/paper-finder.md) — Finds and ranks papers on a topic from OpenAlex and arXiv, returning a typed reading list.
 - [25. Drug Information Assistant](agents/drug-info.md) — Summarises FDA label sections and reported adverse reactions for a medicine, with safety disclaimer.
 - [26. Clinical Trials Finder](agents/clinical-trials-finder.md) — Finds recruiting clinical trials for a condition and location and explains them in plain language.
-- [27. Country Economic Briefing](agents/country-analyst.md) — Combines REST Countries facts with World Bank indicators into a typed economic briefing.
+- [27. Country Economic Briefing](agents/country-analyst.md) — Combines country facts (open countries dataset) with World Bank indicators into a typed economic briefing.
 - [28. Invoice Data Extractor](agents/invoice-extractor.md) — Extracts typed invoice fields and line items from PDF or text invoices and validates totals.
 - [29. Dependency Upgrade Advisor](agents/dependency-upgrade-advisor.md) — Compares pinned Python dependencies with the latest PyPI releases and release notes and plans safe upgrades.
 - [30. Stack Overflow Debugging Helper](agents/stackoverflow-helper.md) — Searches Stack Overflow for an error, reads accepted answers and proposes a fix with links.

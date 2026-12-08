@@ -1,7 +1,8 @@
-"""Encyclopedic & reference knowledge: Wikipedia, dictionary, Open Library, REST Countries."""
+"""Encyclopedic & reference knowledge: Wikipedia, dictionary, Open Library, country facts."""
 
 from __future__ import annotations
 
+import functools
 from typing import Any
 
 from agentkit.tools._http import ToolError, get_json, truncate
@@ -92,18 +93,20 @@ def search_books(query: str, limit: int = 5) -> list[dict[str, Any]]:
 
 
 def get_country_info(name: str) -> dict[str, Any]:
-    """Get facts about a country: capital, population, area, region, languages, currencies, timezones.
+    """Get facts about a country: capital, population, area, region, languages, currencies, borders, time zone.
 
-    Uses REST Countries; if it is unavailable, falls back to the World Bank country API (fewer fields).
+    Facts come from the open mledoze/countries dataset (the data REST Countries was built on), population from
+    the World Bank (latest year) and the capital's time zone from Open-Meteo. If the dataset cannot be
+    fetched, World Bank data is returned (fewer fields).
 
     Args:
         name: Country name or ISO code, e.g. "Japan" or "JP".
     """
     try:
-        return _restcountries(name)
+        return _dataset_country(name)
     except ToolError as exc:
         fallback = _worldbank_country(name)
-        fallback["note"] = f"REST Countries unavailable ({str(exc)[:120]}); World Bank data shown."
+        fallback["note"] = f"Country dataset unavailable ({str(exc)[:120]}); World Bank data shown."
         return fallback
 
 
@@ -135,27 +138,64 @@ def _match_country(items: list[dict[str, Any]], name: str, names: Any) -> dict[s
     return None
 
 
-def _restcountries(name: str) -> dict[str, Any]:
-    fields = "name,cca2,cca3,capital,population,area,region,subregion,languages,currencies,timezones,latlng,borders"
-    url = (f"https://restcountries.com/v3.1/alpha/{name}" if len(name) in (2, 3) and name.isupper()
-           else f"https://restcountries.com/v3.1/name/{name}")
-    data = get_json(url, params={"fields": fields})
-    items = data if isinstance(data, list) else [data]
-    # The legacy v3.1 endpoint may redirect to a full dataset dump: pick the right country client-side.
-    item = _match_country(items, name, lambda c: [c.get("cca2"), c.get("cca3"), c["name"].get("common"),
-                                                 c["name"].get("official"), *(c.get("altSpellings") or [])])
+# A tagged release, so the data (and its shape) only changes when this pin is moved.
+COUNTRIES_DATASET = "https://raw.githubusercontent.com/mledoze/countries/v4.1.1/countries.json"
+
+
+@functools.cache
+def _countries() -> tuple[dict[str, Any], ...]:
+    data = get_json(COUNTRIES_DATASET)
+    if not isinstance(data, list) or not data:
+        raise ToolError("Country dataset returned no countries")
+    return tuple(data)
+
+
+def _dataset_country(name: str) -> dict[str, Any]:
+    item = _match_country(list(_countries()), name, lambda c: [
+        c.get("cca2"), c.get("cca3"), c["name"].get("common"), c["name"].get("official"), *(c.get("altSpellings") or [])])
     if item is None:
-        raise ToolError(f"Country {name!r} not found in REST Countries")
+        raise ToolError(f"Country {name!r} not found")
+    population, year = _worldbank_population(_WORLD_BANK_CODES.get(item["cca3"], item["cca3"]))
+    capital = item.get("capital") or []
     return {
         "name": item["name"]["common"], "official_name": item["name"].get("official"),
-        "iso2": item.get("cca2"), "iso3": item.get("cca3"), "capital": item.get("capital"),
-        "population": item.get("population"), "area_km2": item.get("area"),
+        "iso2": item.get("cca2"), "iso3": item.get("cca3"), "capital": capital,
+        "capital_timezone": _capital_timezone(capital[0], item.get("cca2")) if capital else None,
+        "population": population, "population_year": year, "area_km2": item.get("area"),
         "region": item.get("region"), "subregion": item.get("subregion"),
         "languages": list((item.get("languages") or {}).values()),
         "currencies": {k: v.get("name") for k, v in (item.get("currencies") or {}).items()},
-        "timezones": item.get("timezones"), "latlng": item.get("latlng"), "borders": item.get("borders"),
-        "source": "https://restcountries.com",
+        "calling_codes": [(item.get("idd") or {}).get("root", "") + s for s in (item.get("idd") or {}).get("suffixes", [])][:3],
+        "latlng": item.get("latlng"), "borders": item.get("borders"), "landlocked": item.get("landlocked"),
+        "sources": ["https://github.com/mledoze/countries", "https://data.worldbank.org", "https://open-meteo.com"],
     }
+
+
+# Where the World Bank's code differs from ISO 3166 / the dataset (Kosovo has no ISO code).
+_WORLD_BANK_CODES = {"UNK": "XKX"}
+
+
+def _worldbank_population(iso3: str) -> tuple[int | None, str | None]:
+    """Latest World Bank population figure and its year (``None`` if the World Bank has none)."""
+    try:
+        values = get_json(f"https://api.worldbank.org/v2/country/{iso3}/indicator/SP.POP.TOTL",
+                          params={"format": "json", "mrnev": 1})
+    except ToolError:
+        return None, None
+    rows = values[1] if isinstance(values, list) and len(values) > 1 and values[1] else []
+    return (rows[0]["value"], rows[0]["date"]) if rows else (None, None)
+
+
+def _capital_timezone(capital: str, iso2: str | None) -> str | None:
+    """IANA time zone of the capital, from Open-Meteo geocoding (``None`` if it cannot be found)."""
+    from agentkit.tools.geo import geocode_place
+
+    try:
+        places = geocode_place(capital, count=5)
+    except ToolError:
+        return None
+    match = next((p for p in places if iso2 and p["country_code"] == iso2), None)
+    return (match or {}).get("timezone")
 
 
 def _worldbank_country(name: str) -> dict[str, Any]:
@@ -164,16 +204,11 @@ def _worldbank_country(name: str) -> dict[str, Any]:
     item = _match_country(countries, name, lambda c: [c["iso2Code"], c["id"], c["name"]])
     if item is None:
         raise ToolError(f"Country {name!r} not found")
-    population = None
-    try:
-        values = get_json(f"https://api.worldbank.org/v2/country/{item['id']}/indicator/SP.POP.TOTL",
-                          params={"format": "json", "mrnev": 1})
-        population = values[1][0]["value"] if len(values) > 1 and values[1] else None
-    except ToolError:
-        pass
+    population, year = _worldbank_population(item["id"])
     return {
         "name": item["name"], "iso2": item["iso2Code"], "iso3": item["id"], "capital": [item["capitalCity"]],
-        "population": population, "region": item["region"]["value"], "income_level": item["incomeLevel"]["value"],
+        "population": population, "population_year": year, "region": item["region"]["value"],
+        "income_level": item["incomeLevel"]["value"],
         "latlng": [float(item["latitude"] or 0), float(item["longitude"] or 0)],
         "source": "https://data.worldbank.org",
     }
