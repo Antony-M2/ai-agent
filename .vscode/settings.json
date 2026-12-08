@@ -1,0 +1,18 @@
+{
+  // Root interpreter (hub CLI). Each agent has its own .venv; the debug configurations in launch.json pick it
+  // for you, and for editing one agent you can choose "Python: Select Interpreter" -> agents/<...>/.venv.
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+  "python.terminal.activateEnvironment": false,
+
+  // The root interpreter cannot import the agents' frameworks, so Test Explorer discovery would only show
+  // errors. Run and debug tests with the "Agent: offline tests" / "agentkit: ..." configurations instead.
+  "python.testing.pytestEnabled": false,
+
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.codeActionsOnSave": { "source.organizeImports.ruff": "explicit" }
+  },
+  "files.exclude": { "**/__pycache__": true, "**/.pytest_cache": true, "**/.ruff_cache": true },
+  "search.exclude": { "**/.venv": true, ".cache": true, "**/uv.lock": true, "**/.data": true },
+  "files.watcherExclude": { "**/.venv/**": true, ".cache/**": true }
+}

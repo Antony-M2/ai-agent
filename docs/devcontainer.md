@@ -25,12 +25,14 @@ running. Reopening the folder starts the same container again, keeping the envir
 | File | Purpose |
 |---|---|
 | [`.devcontainer/Dockerfile`](../.devcontainer/Dockerfile) | Base image, uv (pinned) from Astral's image, `sqlite3`, Python 3.14 + 3.13 |
-| [`.devcontainer/devcontainer.json`](../.devcontainer/devcontainer.json) | Lifecycle, environment, VS Code extensions and settings, port 8765 |
+| [`.devcontainer/devcontainer.json`](../.devcontainer/devcontainer.json) | Lifecycle, environment, VS Code extensions, port 8765 |
 | [`.devcontainer/post-create.sh`](../.devcontainer/post-create.sh) | One-time setup described above |
 
 - **uv cache** is `.cache/uv` inside the workspace (git-ignored), on the same filesystem as the agents' `.venv`
   folders, so uv hard-links packages instead of copying them. The 50 environments then take far less disk.
-- **Extensions:** Python, Pylance, Ruff (format and import sorting on save), Even Better TOML, YAML.
+- **Extensions:** Python, Python Debugger, Pylance, Ruff, Even Better TOML, YAML. Editor settings (Ruff format and
+  import sorting on save) and the debug configurations are in `.vscode/`, so they also apply outside the
+  container: see [debugging.md](debugging.md).
 - **Port 8765** is forwarded for the MCP server's HTTP transport:
   `cd agents/mcp/mcp-tools-server && uv run mcp-tools-server-serve --transport http`.
 - **Secrets** stay in `.env` in your workspace. The container does not bake them into the image.

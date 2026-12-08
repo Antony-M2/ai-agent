@@ -57,6 +57,10 @@ def scaffold(names: list[str] = NAMES) -> None:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(content, encoding="utf-8")
         console.print(f"scaffolded {a.rel_path}")
+    launch = ROOT / ".vscode" / "launch.json"
+    launch.parent.mkdir(exist_ok=True)
+    launch.write_text(templates.launch_json(agents), encoding="utf-8")
+    console.print(f"wrote {launch.relative_to(ROOT)}")
 
 
 def _parallel(agents: list[Agent], fn, workers: int) -> list[tuple[Agent, bool, str, float]]:
