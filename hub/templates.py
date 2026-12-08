@@ -23,7 +23,7 @@ dev = ["pytest==9.2.0", "pytest-asyncio==1.5.0"]
 
 [tool.uv.sources]
 agentkit = {{ path = "../../../packages/agentkit", editable = true }}
-
+{uv_settings}
 [build-system]
 requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"
@@ -40,6 +40,13 @@ markers = [
     "llm: calls the configured LLM provider (needs an API key)",
 ]
 '''
+
+# NLTK (bundled by LlamaIndex) refuses to open hard-linked files, and uv hard-links from its cache by default.
+COPY_STACKS = {"llamaindex"}
+UV_COPY = """
+[tool.uv]
+link-mode = "copy"
+"""
 
 README = '''# {number}. {title}
 
@@ -62,7 +69,7 @@ from agentkit.runtime import make_cli
 
 from {package}.agent import AGENT, EXAMPLE, run
 
-app = make_cli(AGENT, run, EXAMPLE, help_text="{title}: {summary_escaped}")
+app = make_cli(AGENT, run, EXAMPLE, default_tier="{tier}", help_text="{title}: {summary_escaped}")
 
 if __name__ == "__main__":
     app()
@@ -125,7 +132,7 @@ def render(agent: Agent) -> dict[str, str]:
         deps="\n".join(f'    "{d}",' for d in agent.deps),
     )
     return {
-        "pyproject.toml": PYPROJECT.format(**ctx),
+        "pyproject.toml": PYPROJECT.format(**ctx, uv_settings=UV_COPY if agent.stack.key in COPY_STACKS else ""),
         ".python-version": agent.stack.python + "\n",
         "README.md": README.format(**ctx),
         f"src/{agent.package}/__init__.py": INIT.format(**ctx),

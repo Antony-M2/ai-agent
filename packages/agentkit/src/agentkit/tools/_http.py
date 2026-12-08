@@ -93,7 +93,14 @@ def get(url: str, *, params: dict[str, Any] | None = None, headers: dict[str, st
 
 
 def get_json(url: str, **kwargs: Any) -> Any:
-    return get(url, **kwargs).json()
+    """GET and decode JSON; ``None`` for an empty body (e.g. HTTP 204), ``ToolError`` for invalid JSON."""
+    response = get(url, **kwargs)
+    if not response.content.strip():
+        return None
+    try:
+        return response.json()
+    except ValueError as exc:
+        raise ToolError(f"{url} returned invalid JSON: {response.text[:200]!r}") from exc
 
 
 def post_json(url: str, payload: Any, headers: dict[str, str] | None = None) -> Any:

@@ -1,12 +1,16 @@
 import pytest
 
-from docs_rag.agent import EXAMPLE, build, run
+from docs_rag.agent import EXAMPLE, corpus_files, fingerprint, load_documents, run
 
 
-def test_build(dummy_key):
-    assert build() is not None
+def test_corpus_found():
+    files = corpus_files()
+    assert files and all(f.suffix == ".md" for f in files)
+    docs = load_documents(files)
+    assert docs[0].metadata["file"]
+    assert fingerprint(files) == fingerprint(files)
 
 
 @pytest.mark.llm
 def test_run_live():
-    assert str(run(EXAMPLE)).strip()
+    assert "Sources" in run(EXAMPLE)

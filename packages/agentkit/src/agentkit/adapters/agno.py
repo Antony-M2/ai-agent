@@ -49,3 +49,8 @@ def model(config: LLMConfig, name: str | None = None) -> Any:
 
 def fallback_models(config: LLMConfig) -> list[Any]:
     return [model(config, m) for m in config.fallback_models]
+
+
+def agent_kwargs(config: LLMConfig) -> dict[str, Any]:
+    """Common ``Agent`` / ``Team`` kwargs: model, fallback models, and telemetry off."""
+    return {"model": model(config), "fallback_models": fallback_models(config) or None, "telemetry": False}

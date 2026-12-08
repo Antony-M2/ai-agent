@@ -111,6 +111,8 @@ def public_holidays(country_code: str, year: int | None = None) -> list[dict[str
     """
     year = year or datetime.now(UTC).year
     data = get_json(f"https://date.nager.at/api/v3/PublicHolidays/{year}/{country_code.upper()}")
+    if data is None:
+        raise ToolError(f"Nager.Date has no holiday data for country {country_code.upper()!r}")
     return [{"date": h["date"], "name": h["name"], "local_name": h["localName"], "global": h["global"],
              "types": h.get("types")} for h in data]
 

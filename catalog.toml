@@ -64,7 +64,7 @@ deps = ["smolagents[litellm]==1.26.0"]
 name = "Agno"
 python = "3.14"
 url = "https://docs.agno.com"
-deps = ["agno==3.3.1", "google-genai==3.8.0", "openai==3.66.0", "anthropic==2.18.0", "groq==1.7.0", "sqlalchemy==2.1.10"]
+deps = ["agno==3.3.1", "google-genai==3.8.0", "openai==3.66.0", "anthropic==2.18.0", "groq==1.7.0", "sqlalchemy[asyncio]==2.1.10"]
 
 [stacks.google-adk]
 name = "Google ADK"

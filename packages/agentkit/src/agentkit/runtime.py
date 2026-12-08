@@ -19,8 +19,12 @@ T = TypeVar("T")
 def setup_logging() -> None:
     level = os.environ.get("LOG_LEVEL", "WARNING").upper()
     logging.basicConfig(level=level, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    for noisy in ("httpx", "httpcore", "LiteLLM", "litellm", "google_genai", "urllib3"):
+    for noisy in ("httpx", "httpcore", "google_genai", "urllib3", "bm25s"):
         logging.getLogger(noisy).setLevel(max(logging.WARNING, logging.getLevelName(level)))
+    # LiteLLM logs every failed fallback attempt (with the full provider error body) at ERROR level even when a
+    # later fallback succeeds; a final failure still raises. Show those only with LOG_LEVEL=INFO/DEBUG.
+    for noisy in ("LiteLLM", "LiteLLM Router", "LiteLLM Proxy", "litellm"):
+        logging.getLogger(noisy).setLevel(logging.getLevelName(level) if level in {"DEBUG", "INFO"} else logging.CRITICAL)
 
 
 def show(result: Any, title: str = "Result") -> None:
@@ -37,7 +41,8 @@ def run_async(factory: Callable[[], Awaitable[T]]) -> T:
     return asyncio.run(factory())
 
 
-def make_cli(agent: str, run: Callable[[str], Any], example: str, *, help_text: str = "") -> Any:
+def make_cli(agent: str, run: Callable[[str], Any], example: str, *, default_tier: str | None = None,
+             help_text: str = "") -> Any:
     """Standard Typer CLI for an agent: ``<agent> run [PROMPT]`` and ``<agent> config``."""
     import json
     import time
@@ -52,7 +57,7 @@ def make_cli(agent: str, run: Callable[[str], Any], example: str, *, help_text: 
     def run_cmd(prompt: str = typer.Argument(example, help="Task / question for the agent.")) -> None:
         """Run the agent once and print the result."""
         setup_logging()
-        cfg = get_llm_config(agent)
+        cfg = get_llm_config(agent, default_tier=default_tier)
         console.print(f"[dim]{agent} · {cfg.provider}/{cfg.model} (tier={cfg.tier}) · fallbacks={list(cfg.fallback_models)}[/]")
         start = time.perf_counter()
         result = run(prompt)
@@ -62,6 +67,6 @@ def make_cli(agent: str, run: Callable[[str], Any], example: str, *, help_text: 
     @app.command("config")
     def config_cmd() -> None:
         """Show the resolved LLM configuration for this agent."""
-        console.print_json(json.dumps(get_llm_config(agent).describe()))
+        console.print_json(json.dumps(get_llm_config(agent, default_tier=default_tier).describe()))
 
     return app

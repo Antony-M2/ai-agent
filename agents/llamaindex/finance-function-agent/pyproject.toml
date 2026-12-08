@@ -24,6 +24,9 @@ dev = ["pytest==9.2.0", "pytest-asyncio==1.5.0"]
 [tool.uv.sources]
 agentkit = { path = "../../../packages/agentkit", editable = true }
 
+[tool.uv]
+link-mode = "copy"
+
 [build-system]
 requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"
