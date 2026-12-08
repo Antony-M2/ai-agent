@@ -9,6 +9,7 @@ def test_corpus_found():
     docs = load_documents(files)
     assert docs[0].metadata["file"]
     assert fingerprint(files) == fingerprint(files)
+    assert fingerprint(files, "model-a") != fingerprint(files, "model-b")
 
 
 @pytest.mark.llm

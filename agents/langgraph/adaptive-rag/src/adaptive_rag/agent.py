@@ -54,23 +54,29 @@ def chunk_markdown(text: str, source: str, max_chars: int = 1800) -> list[Docume
 
 
 class DiskCachedEmbeddings(Embeddings):
-    """Wraps an embedding model and caches document vectors on disk (keyed by content hash)."""
+    """Wraps an embedding model and caches document vectors on disk, keyed by model and content hash."""
 
     def __init__(self, inner: Embeddings, path: Path) -> None:
         self.inner, self.path = inner, path
+        model = getattr(getattr(inner, "inner", inner), "model", type(inner).__name__)
+        self.prefix = f"{model}:"
         self.cache: dict[str, list[float]] = json.loads(path.read_text()) if path.exists() else {}
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
-        keys = [hashlib.sha256(t.encode()).hexdigest() for t in texts]
+        keys = [self.prefix + hashlib.sha256(t.encode()).hexdigest() for t in texts]
         missing = [i for i, k in enumerate(keys) if k not in self.cache]
         for start in range(0, len(missing), 50):
             batch = missing[start:start + 50]
             vectors = self.inner.embed_documents([texts[i] for i in batch])
             self.cache.update({keys[i]: v for i, v in zip(batch, vectors, strict=True)})
-        if missing:
-            self.path.parent.mkdir(parents=True, exist_ok=True)
-            self.path.write_text(json.dumps(self.cache))
+            self._save()  # after every batch, so a run stopped by a daily quota keeps its progress
         return [self.cache[k] for k in keys]
+
+    def _save(self) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(self.cache))
+        tmp.replace(self.path)
 
     def embed_query(self, text: str) -> list[float]:
         return self.inner.embed_query(text)

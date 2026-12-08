@@ -85,9 +85,9 @@ def _report(results: list[tuple[Agent, bool, str, float]], title: str) -> None:
 
 @app.command()
 def sync(names: list[str] = NAMES, workers: int = 4, upgrade: bool = False) -> None:
-    """``uv sync`` (creates/updates each agent's .venv and uv.lock)."""
+    """``uv sync --locked`` each agent's .venv from its uv.lock (``--upgrade`` re-resolves and rewrites the lock)."""
     _, agents = load()
-    args = ["sync", "--all-groups"] + (["--upgrade"] if upgrade else [])
+    args = ["sync", "--all-groups"] + (["--upgrade"] if upgrade else ["--locked"])
 
     def fn(a: Agent) -> tuple[bool, str]:
         p = _uv(a, *args)

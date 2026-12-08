@@ -30,6 +30,7 @@ class Agent:
     example: str
     extra_deps: list[str] = field(default_factory=list)
     extra_scripts: dict[str, str] = field(default_factory=dict)
+    verified: str = ""  # how / when the agent was last run end-to-end against a live LLM
 
     @property
     def package(self) -> str:

@@ -24,8 +24,17 @@ def config(agent: str = typer.Option(None, help="Agent slug, to include its over
 
 
 @app.command()
-def models() -> None:
+def models(markdown: bool = typer.Option(False, "--markdown", help="Print a Markdown table.")) -> None:
     """Show the model used for every provider x tier."""
+    if markdown:
+        tiers = [t.value for t in Tier]
+        print("| Provider | " + " | ".join(f"`{t}`" for t in tiers) + " | Default fallbacks | API key |")
+        print("|---|" + "---|" * len(tiers) + "---|---|")
+        for provider, spec in CATALOG.items():
+            fallbacks = ", ".join(spec.fallbacks) or "—"
+            print(f"| {provider.value} | " + " | ".join(f"`{spec.models[t]}`" for t in Tier)
+                  + f" | {fallbacks} | `{' / '.join(spec.api_key_envs)}` |")
+        return
     table = Table("provider", *[t.value for t in Tier], "key variable")
     for provider, spec in CATALOG.items():
         table.add_row(provider.value, *[spec.models[t] for t in Tier], " / ".join(spec.api_key_envs))

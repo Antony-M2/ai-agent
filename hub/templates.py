@@ -65,15 +65,18 @@ uv run pytest                 # offline tests;  add  -m llm  for the live end-to
 
 MAIN = '''"""Command-line entry point: `uv run {slug} run "..."`."""
 
-from agentkit.runtime import make_cli
-
-from {package}.agent import AGENT, EXAMPLE, run
+{imports}
 
 app = make_cli(AGENT, run, EXAMPLE, default_tier="{tier}", help_text="{title}: {summary_escaped}")
 
 if __name__ == "__main__":
     app()
 '''
+
+def _main_imports(package: str) -> str:
+    """The two first-party imports of main.py, in the order ruff's isort expects."""
+    return "\n".join(sorted(["from agentkit.runtime import make_cli", f"from {package}.agent import AGENT, EXAMPLE, run"]))
+
 
 DUNDER_MAIN = '''from {package}.main import app
 
@@ -137,7 +140,7 @@ def render(agent: Agent) -> dict[str, str]:
         ".python-version": agent.stack.python + "\n",
         "README.md": README.format(**ctx),
         f"src/{agent.package}/__init__.py": INIT.format(**ctx),
-        f"src/{agent.package}/main.py": MAIN.format(**ctx),
+        f"src/{agent.package}/main.py": MAIN.format(**ctx, imports=_main_imports(agent.package)),
         f"src/{agent.package}/__main__.py": DUNDER_MAIN.format(**ctx),
         "tests/conftest.py": CONFTEST,
     }

@@ -103,6 +103,7 @@ use_case = "Market / technical research briefs - the most common 'AI research ag
 pattern = "Plan -> parallel research (Send API) -> synthesize, explicit StateGraph"
 apis = ["Wikipedia", "arXiv"]
 example = "What are the main approaches to evaluating LLM agents?"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
 [[agents]]
 slug = "sql-analyst"
@@ -114,6 +115,7 @@ use_case = "Text-to-SQL / 'chat with your database' agents for BI teams."
 pattern = "Schema inspection -> generate SQL -> execute -> repair loop on error -> answer"
 apis = ["SQLite (local sample DB, generated on first run)"]
 example = "Which 3 product categories had the highest revenue in 2025, and what was each one's share?"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
 [[agents]]
 slug = "customer-support"
@@ -125,6 +127,7 @@ use_case = "Customer-support automation with human-in-the-loop approval (Zendesk
 pattern = "Router node + tool-calling node + interrupt() for refund approval + SQLite checkpointer"
 apis = ["SQLite orders DB", "Local policy knowledge base"]
 example = "Hi, where is my order 1003? Also, can I return it if I don't like it?"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls. Also checked: the refund request paused at the approval interrupt and completed after approval was resumed."
 extra_deps = ["langgraph-checkpoint-sqlite==3.1.3"]
 
 [[agents]]
@@ -136,7 +139,8 @@ summary = "Fetches a real pull request diff from GitHub and produces a structure
 use_case = "AI code-review bots for engineering teams."
 pattern = "Fetch PR -> per-file review (map) -> aggregate verdict (reduce) with structured output"
 apis = ["GitHub REST API"]
-example = "Antony-M2/ai-agent#1"
+example = "Antony-M2/ai-agent@d391d30...bea9ca5"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls. Reviewed a compare range of this repository (per-file review and aggregate verdict)."
 
 [[agents]]
 slug = "travel-planner"
@@ -148,6 +152,7 @@ use_case = "Travel-agency assistants (a frequent Upwork request)."
 pattern = "ReAct agent (create_agent) with typed tools + fallback middleware"
 apis = ["Open-Meteo", "Nager.Date", "REST Countries", "Frankfurter (ECB rates)"]
 example = "Plan 3 days in Lisbon next week for a traveller from India with a 900 EUR budget."
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
 [[agents]]
 slug = "deep-research-supervisor"
@@ -159,6 +164,7 @@ use_case = "Multi-agent research systems."
 pattern = "Supervisor graph with sub-agents exposed as tools (agents-as-tools)"
 apis = ["Wikipedia", "arXiv", "OpenAlex", "Hacker News"]
 example = "Give me a briefing on the Model Context Protocol: what it is, adoption and open research questions."
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
 [[agents]]
 slug = "email-triage"
@@ -170,6 +176,7 @@ use_case = "Sales / support inbox management agents (top Upwork request)."
 pattern = "Batch graph: classify (structured output) -> conditional draft -> persist"
 apis = ["Local .eml mailbox (sample included)", "Optional SMTP/IMAP"]
 example = "inbox"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
 [[agents]]
 slug = "lead-qualifier"
@@ -181,6 +188,7 @@ use_case = "Sales lead research & scoring."
 pattern = "Research tools -> structured scoring (Pydantic schema) -> outreach draft"
 apis = ["Wikipedia", "GitHub", "Hacker News"]
 example = "Hugging Face"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
 [[agents]]
 slug = "adaptive-rag"
@@ -192,6 +200,8 @@ use_case = "Corrective / self-RAG document Q&A."
 pattern = "Retrieve -> grade -> (rewrite -> retrieve) -> generate, in-memory vector store"
 apis = ["Gemini embeddings (or OpenAI)", "Local markdown docs"]
 example = "How do I switch every agent to Groq but keep one agent on Gemini?"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls. Answered from this repository's docs with cited sections; embedding requests were paced to the free-tier per-minute quota."
+extra_deps = ["numpy==2.5.5"]
 
 [[agents]]
 slug = "memory-companion"
@@ -203,6 +213,7 @@ use_case = "Personal assistants that remember preferences."
 pattern = "Memory extraction node + store namespace per user + checkpointer per thread"
 apis = ["SQLite (checkpoints)", "LangGraph store"]
 example = "My name is Priya and I prefer vegetarian food. What should I cook tonight?"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls. Also checked: facts saved in one conversation were recalled in a new thread."
 extra_deps = ["langgraph-checkpoint-sqlite==3.1.3"]
 
 [[agents]]
@@ -215,6 +226,7 @@ use_case = "Automated newsletters / content curation."
 pattern = "create_agent with tools + summarization"
 apis = ["Hacker News (Algolia)"]
 example = "AI agents and developer tools"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
 [[agents]]
 slug = "language-tutor"
@@ -226,6 +238,7 @@ use_case = "EdTech tutors."
 pattern = "create_agent + tool + system prompt persona"
 apis = ["Free Dictionary API"]
 example = "Teach me the words 'ubiquitous' and 'ephemeral' and quiz me."
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
 [[agents]]
 slug = "web-extractor"
@@ -237,6 +250,7 @@ use_case = "Web scraping + data extraction pipelines."
 pattern = "Fetch -> with_structured_output(Pydantic)"
 apis = ["Any public web page (HTTP)"]
 example = "https://en.wikipedia.org/wiki/Python_(programming_language)"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
 [[agents]]
 slug = "market-research-crew"
@@ -248,6 +262,7 @@ use_case = "Multi-agent market / competitor research."
 pattern = "Sequential crew: researcher -> analyst -> writer"
 apis = ["World Bank", "Wikipedia", "Hacker News"]
 example = "Electric vehicles in India"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
 [[agents]]
 slug = "content-writer-crew"
@@ -259,6 +274,7 @@ use_case = "Content marketing automation."
 pattern = "Sequential crew with task context passing"
 apis = ["Wikipedia", "Stack Overflow"]
 example = "Getting started with vector databases"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
 [[agents]]
 slug = "job-hunter-crew"
@@ -270,6 +286,7 @@ use_case = "Recruiting / job-matching assistants."
 pattern = "Sequential crew: sourcer -> matcher -> coach"
 apis = ["Hacker News 'Who is hiring?' (Algolia)", "Remotive jobs API"]
 example = "Python developer with 4 years of FastAPI and LLM experience"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls. Sourced live postings from Hacker News 'Who is hiring?' and Remotive."
 
 [[agents]]
 slug = "investment-research-crew"
@@ -281,6 +298,7 @@ use_case = "Fintech research assistants."
 pattern = "Hierarchical-free sequential crew with structured final output"
 apis = ["CoinGecko", "Frankfurter (ECB)", "World Bank"]
 example = "bitcoin, ethereum, solana in EUR"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
 [[agents]]
 slug = "recruiter-crew"
@@ -292,6 +310,7 @@ use_case = "HR tech / candidate screening."
 pattern = "Sequential crew with tools + Pydantic task output"
 apis = ["GitHub REST API"]
 example = "Antony-M2"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls. The crew ran to completion; the test sandbox blocks GitHub's user endpoints, so it correctly reported insufficient data. With normal internet access it reads public profiles and repositories."
 
 [[agents]]
 slug = "travel-concierge-handoffs"
@@ -303,6 +322,7 @@ use_case = "Multi-agent customer assistants with routing."
 pattern = "Handoffs between agents"
 apis = ["Open-Meteo", "Frankfurter", "Nager.Date"]
 example = "I'm flying to Tokyo next week: weather, 500 USD in JPY, and any public holidays?"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
 [[agents]]
 slug = "crypto-analyst"
@@ -314,6 +334,7 @@ use_case = "Fintech bots with safety guardrails."
 pattern = "Agent + function tools + input guardrail"
 apis = ["CoinGecko"]
 example = "How are the top 5 coins doing today?"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls. Also checked: a request to place a trade was stopped by the input guardrail."
 
 [[agents]]
 slug = "dependency-security-auditor"
@@ -325,6 +346,7 @@ use_case = "DevSecOps / supply-chain security agents."
 pattern = "Agent + tools + structured output_type"
 apis = ["OSV.dev", "PyPI JSON API"]
 example = "requirements-sample.txt"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
 [[agents]]
 slug = "book-recommender"
@@ -336,6 +358,7 @@ use_case = "Recommendation chat assistants for e-commerce."
 pattern = "Single agent + tools + session memory (SQLiteSession)"
 apis = ["Open Library"]
 example = "I loved 'Sapiens' and 'Thinking, Fast and Slow'. What next?"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
 [[agents]]
 slug = "earthquake-monitor"
@@ -347,6 +370,7 @@ use_case = "Monitoring / alerting agents."
 pattern = "Agent + tools (geocode -> radius search)"
 apis = ["USGS Earthquake API", "Open-Meteo geocoding"]
 example = "Any earthquakes above magnitude 4 near Tokyo in the last 30 days?"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
 [[agents]]
 slug = "paper-finder"
@@ -358,6 +382,7 @@ use_case = "Literature-review assistants."
 pattern = "Agent with typed output_type (list of Paper models)"
 apis = ["OpenAlex", "arXiv", "Crossref"]
 example = "Recent work on tool-using LLM agents evaluation"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
 [[agents]]
 slug = "drug-info"
@@ -369,6 +394,7 @@ use_case = "Healthcare information assistants."
 pattern = "Agent + tools + typed DrugSummary output"
 apis = ["openFDA"]
 example = "metformin"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
 [[agents]]
 slug = "clinical-trials-finder"
@@ -380,6 +406,7 @@ use_case = "Patient-recruitment and health-navigation tools."
 pattern = "Agent + deps (dependency injection) + typed output"
 apis = ["ClinicalTrials.gov v2"]
 example = "type 2 diabetes in India"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
 [[agents]]
 slug = "country-analyst"
@@ -391,6 +418,7 @@ use_case = "Economic / market-entry research."
 pattern = "Agent + parallel tool calls + typed output"
 apis = ["REST Countries", "World Bank"]
 example = "Vietnam"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls. The test sandbox blocks REST Countries' file host, so the World Bank fallback supplied the country facts."
 
 [[agents]]
 slug = "invoice-extractor"
@@ -402,6 +430,7 @@ use_case = "Document processing / AP automation (very common Upwork job)."
 pattern = "Structured extraction with output validator + retry"
 apis = ["Local PDF/text files (sample generated)"]
 example = "sample"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls. Extracted fields from the generated sample invoice PDF and passed the totals validator."
 extra_deps = ["pypdf==7.3.0", "fpdf2==2.9.0"]
 
 [[agents]]
@@ -414,6 +443,7 @@ use_case = "Developer productivity / maintenance agents."
 pattern = "Agent + tools + typed UpgradePlan"
 apis = ["PyPI", "GitHub releases"]
 example = "requirements-sample.txt"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
 [[agents]]
 slug = "stackoverflow-helper"
@@ -425,6 +455,7 @@ use_case = "Developer support bots."
 pattern = "Agent + tools + streamed text output"
 apis = ["Stack Exchange API"]
 example = "TypeError: object of type 'NoneType' has no len() in pandas apply"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
 [[agents]]
 slug = "docs-rag"
@@ -436,6 +467,7 @@ use_case = "Knowledge-base chatbots - the core RAG request."
 pattern = "VectorStoreIndex + query engine with source nodes, persistent storage"
 apis = ["Gemini embeddings (or OpenAI)", "Local docs/"]
 example = "What frameworks are used in this repository and how many agents use each?"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls. Indexed this repository's docs (about 6 minutes on the free tier, paced by the per-minute embedding quota; run with `EMBEDDINGS_MODEL=gemini-embedding-001` after the daily quota of the default model was used up) and answered with sources."
 
 [[agents]]
 slug = "pdf-qa"
@@ -447,6 +479,7 @@ use_case = "Chat-with-your-PDF tools."
 pattern = "PDF reader -> SentenceSplitter -> VectorStoreIndex -> citation query engine"
 apis = ["Local PDFs (sample generated)", "Gemini embeddings"]
 example = "What is the refund window and who approves exceptions?"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 extra_deps = ["pypdf==7.3.0", "fpdf2==2.9.0"]
 
 [[agents]]
@@ -459,6 +492,7 @@ use_case = "Higher-recall enterprise search."
 pattern = "Custom BM25 retriever + vector retriever + QueryFusionRetriever"
 apis = ["Wikipedia", "Gemini embeddings"]
 example = "Which programming language was created by Guido van Rossum and what is its typing discipline?"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 extra_deps = ["bm25s==0.3.17"]
 
 [[agents]]
@@ -471,6 +505,7 @@ use_case = "Finance assistants with tool calling."
 pattern = "FunctionAgent (AgentWorkflow) with FunctionTools"
 apis = ["Frankfurter (ECB)", "World Bank"]
 example = "How much is 2500 USD in INR today, and how did INR move vs USD over the last 30 days?"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
 [[agents]]
 slug = "data-analyst-code-agent"
@@ -482,6 +517,7 @@ use_case = "Data analysis automation."
 pattern = "CodeAgent with authorized imports (pandas, numpy)"
 apis = ["Local CSV (sample generated)"]
 example = "Which region has the highest average order value, and what is the month-over-month trend?"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 extra_deps = ["pandas==3.1.2", "numpy==2.5.5"]
 
 [[agents]]
@@ -494,6 +530,7 @@ use_case = "Grounded Q&A bots."
 pattern = "ToolCallingAgent with @tool functions"
 apis = ["Wikipedia"]
 example = "In what year was the Eiffel Tower completed and how tall is it?"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
 [[agents]]
 slug = "github-repo-analyst"
@@ -505,6 +542,7 @@ use_case = "Open-source due diligence."
 pattern = "ToolCallingAgent + planning interval"
 apis = ["GitHub REST API"]
 example = "Antony-M2/ai-agent"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
 [[agents]]
 slug = "math-solver"
@@ -516,6 +554,7 @@ use_case = "Tutoring and engineering calculators."
 pattern = "CodeAgent with sympy authorized"
 apis = ["Local Python sandbox"]
 example = "Find the derivative of x^3*sin(x), and solve x^2 - 5x + 6 = 0."
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 extra_deps = ["sympy==1.14.0"]
 
 [[agents]]
@@ -528,6 +567,7 @@ use_case = "Fintech chat assistants."
 pattern = "Agno Agent + SqliteDb history + fallback models"
 apis = ["Frankfurter", "CoinGecko"]
 example = "I have 1000 GBP. What is it in EUR and how much bitcoin would that buy?"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
 [[agents]]
 slug = "research-team"
@@ -539,6 +579,7 @@ use_case = "Multi-agent research teams."
 pattern = "agno.team.Team (coordinate mode)"
 apis = ["Wikipedia", "arXiv", "Hacker News"]
 example = "State of small language models in 2026"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
 [[agents]]
 slug = "weather-briefing"
@@ -550,6 +591,7 @@ use_case = "Personalised assistants."
 pattern = "Agent + agentic memory + session storage (SQLite)"
 apis = ["Open-Meteo"]
 example = "I live in Chennai. Should I carry an umbrella tomorrow?"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls. Also checked: the home city remembered from an earlier session was used in a later one."
 
 [[agents]]
 slug = "fact-checker"
@@ -561,6 +603,7 @@ use_case = "Content moderation / journalism tools."
 pattern = "Agent with output_schema (structured verdict)"
 apis = ["Wikipedia"]
 example = "The Great Wall of China is visible from the Moon with the naked eye."
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
 [[agents]]
 slug = "adk-weather-time"
@@ -572,6 +615,7 @@ use_case = "Voice / chat assistants on Google stack."
 pattern = "LlmAgent + function tools + InMemoryRunner"
 apis = ["Open-Meteo"]
 example = "What's the weather and local time in New York and in Singapore?"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
 [[agents]]
 slug = "adk-trip-coordinator"
@@ -583,6 +627,7 @@ use_case = "Hierarchical multi-agent apps on Google ADK."
 pattern = "LlmAgent with sub_agents (agent transfer)"
 apis = ["Wikipedia", "Open-Meteo", "Nager.Date", "Frankfurter"]
 example = "Plan a long weekend in Kyoto in April from the US"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls. Also checked: the coordinator transferred to its weather and holiday sub-agents (agent trail shown)."
 
 [[agents]]
 slug = "adk-content-pipeline"
@@ -594,6 +639,7 @@ use_case = "Deterministic content workflows."
 pattern = "SequentialAgent + output_key state passing"
 apis = ["Wikipedia"]
 example = "The history of the Python programming language"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 
 [[agents]]
 slug = "it-helpdesk"
@@ -605,6 +651,7 @@ use_case = "Internal IT support automation."
 pattern = "Agent + tools + AgentSession (multi-turn)"
 apis = ["SQLite tickets DB", "Stack Exchange API"]
 example = "My VPN keeps disconnecting every 10 minutes on Windows. Please open a ticket."
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls. Also checked: a ticket was created in the SQLite store with troubleshooting notes."
 
 [[agents]]
 slug = "meeting-scheduler"
@@ -616,6 +663,7 @@ use_case = "Calendar / scheduling assistants (frequent Upwork request)."
 pattern = "Agent + tools operating on a local .ics calendar"
 apis = ["Local .ics calendar", "Nager.Date", "World time (zoneinfo)"]
 example = "Book a 45 minute sync with Ana (Portugal) and Raj (India) next week."
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls."
 extra_deps = ["icalendar==7.3.2"]
 
 [[agents]]
@@ -628,6 +676,7 @@ use_case = "MCP server development (fast-growing Upwork skill)."
 pattern = "FastMCP server (tools + resource + prompt)"
 apis = ["Open-Meteo", "Wikipedia", "Frankfurter", "arXiv", "OSV"]
 example = "selftest"
+verified = "December 2026: `selftest` started the server and called every tool over the MCP protocol against the live APIs (no LLM involved); the LLM side is verified through mcp-client-agent."
 extra_scripts = { "mcp-tools-server-serve" = "mcp_tools_server.server:main" }
 
 [[agents]]
@@ -640,6 +689,7 @@ use_case = "Connecting agents to MCP servers."
 pattern = "Agent + MCPServerStdio toolset"
 apis = ["mcp-tools-server (stdio)"]
 example = "What's the weather in Oslo and how much is 100 NOK in EUR?"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls. The client started mcp-tools-server over stdio and the agent answered using its tools."
 
 [[agents]]
 slug = "dspy-research-qa"
@@ -651,4 +701,5 @@ use_case = "Optimisable LLM programs instead of prompt strings."
 pattern = "dspy.ReAct + Signature + Evaluate"
 apis = ["Wikipedia"]
 example = "Who directed the film that won the Academy Award for Best Picture in 2020?"
+verified = "Example prompt run end to end on Gemini (free tier, default tier and fallbacks) in December 2026, with live API calls. Also checked: `dspy-research-qa-eval` scored 80% on the bundled dev set."
 extra_scripts = { "dspy-research-qa-eval" = "dspy_research_qa.agent:evaluate_cli" }

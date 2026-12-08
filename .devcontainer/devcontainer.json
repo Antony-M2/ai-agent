@@ -1,0 +1,45 @@
+{
+  "name": "AI Agent Hub",
+  "build": { "dockerfile": "Dockerfile" },
+  "remoteUser": "vscode",
+
+  // Closing the VS Code window stops the container (nothing keeps running in the background).
+  "shutdownAction": "stopContainer",
+
+  "containerEnv": {
+    // Keep uv's cache on the same filesystem as the workspace so environments are hard-linked, not copied.
+    "UV_CACHE_DIR": "${containerWorkspaceFolder}/.cache/uv",
+    "UV_PYTHON_PREFERENCE": "only-managed",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+
+  // Runs once when the container is created: .env from the template, hub CLI, every agent's .venv.
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+
+  // The MCP tools server's HTTP transport (uv run mcp-tools-server-serve --transport http).
+  "forwardPorts": [8765],
+  "portsAttributes": { "8765": { "label": "MCP tools server", "onAutoForward": "silent" } },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "charliermarsh.ruff",
+        "tamasfe.even-better-toml",
+        "redhat.vscode-yaml"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "${containerWorkspaceFolder}/.venv/bin/python",
+        "python.terminal.activateEnvironment": false,
+        "python.testing.pytestEnabled": true,
+        "[python]": {
+          "editor.defaultFormatter": "charliermarsh.ruff",
+          "editor.codeActionsOnSave": { "source.organizeImports.ruff": "explicit" }
+        },
+        "files.exclude": { "**/__pycache__": true, "**/.pytest_cache": true, "**/.ruff_cache": true },
+        "search.exclude": { "**/.venv": true, ".cache": true, "**/uv.lock": true }
+      }
+    }
+  }
+}

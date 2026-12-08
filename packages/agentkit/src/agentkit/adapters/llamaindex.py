@@ -164,13 +164,43 @@ def _fallback_class() -> type:
 
 
 def embed_model(config: LLMConfig) -> Any:
-    if config.provider is Provider.OPENAI:
-        from llama_index.embeddings.openai import OpenAIEmbedding
-
-        return OpenAIEmbedding(model="text-embedding-3-small", api_key=config.require_key())
-    from llama_index.embeddings.google_genai import GoogleGenAIEmbedding
-
+    """Embedding model. Uses ``EMBEDDINGS_PROVIDER`` (gemini|openai) or the LLM provider when it has one;
+    Anthropic, Groq and xAI have no embeddings API, so those fall back to Gemini."""
     from agentkit.config import env, get_llm_config
 
+    choice = env("EMBEDDINGS_PROVIDER") or (config.provider.value if config.provider in (Provider.GEMINI, Provider.OPENAI) else "gemini")
+    if choice == "openai":
+        from llama_index.embeddings.openai import OpenAIEmbedding
+
+        openai = config if config.provider is Provider.OPENAI else get_llm_config(provider="openai")
+        return OpenAIEmbedding(model=env("EMBEDDINGS_MODEL", "text-embedding-3-small"), api_key=openai.require_key())
+    from llama_index.embeddings.google_genai import GoogleGenAIEmbedding
+
     gemini = config if config.provider is Provider.GEMINI else get_llm_config(provider="gemini")
-    return GoogleGenAIEmbedding(model_name=env("EMBEDDINGS_MODEL", "gemini-embedding-2"), api_key=gemini.require_key())
+    return _rate_limited_gemini_embedding(GoogleGenAIEmbedding)(
+        model_name=env("EMBEDDINGS_MODEL", "gemini-embedding-2"),
+        api_key=gemini.require_key(),
+        embed_batch_size=50,
+        retries=1,  # retries are done below, waiting as long as the API asks
+    )
+
+
+def _rate_limited_gemini_embedding(base: type) -> type:
+    """``GoogleGenAIEmbedding`` that waits out per-minute quotas (free tier: 100 texts a minute) and fails
+    fast on daily ones, instead of the package's fixed exponential backoff."""
+    from agentkit.adapters.common import acall_with_rate_limit_retry, call_with_rate_limit_retry
+
+    class RateLimitedGoogleGenAIEmbedding(base):  # type: ignore[misc, valid-type]
+        @classmethod
+        def class_name(cls) -> str:
+            return "RateLimitedGoogleGenAIEmbedding"
+
+        def _embed_texts(self, texts: list[str], task_type: str | None = None) -> list[list[float]]:
+            return call_with_rate_limit_retry(lambda: super(RateLimitedGoogleGenAIEmbedding, self)._embed_texts(texts, task_type), what="embeddings")
+
+        async def _aembed_texts(self, texts: list[str], task_type: str | None = None) -> list[list[float]]:
+            return await acall_with_rate_limit_retry(
+                lambda: super(RateLimitedGoogleGenAIEmbedding, self)._aembed_texts(texts, task_type), what="embeddings"
+            )
+
+    return RateLimitedGoogleGenAIEmbedding

@@ -23,7 +23,7 @@ from agentkit.adapters import langchain as lc
 from agentkit.tools import get_github_compare, get_github_pull_request
 
 AGENT = "pr-reviewer"
-EXAMPLE = "Antony-M2/ai-agent@main...ccr-ae32c4b0-g5bvqy"
+EXAMPLE = "Antony-M2/ai-agent@d391d30...bea9ca5"
 MAX_FILES = 8
 SKIP = re.compile(r"(\.lock|\.min\.js|\.svg|\.png|\.ipynb)$|(^|/)(uv\.lock|package-lock\.json)$")
 

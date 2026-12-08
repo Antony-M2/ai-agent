@@ -19,6 +19,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from dotenv import dotenv_values
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -247,17 +248,11 @@ def agent_env_prefix(agent: str) -> str:
 
 @lru_cache(maxsize=1)
 def _load_dotenv_values() -> dict[str, str]:
+    """Values from the ``.env`` file (python-dotenv syntax: quotes, ``export``, inline comments); blanks dropped."""
     env_file = find_env_file()
     if not env_file:
         return {}
-    values: dict[str, str] = {}
-    for raw in env_file.read_text(encoding="utf-8").splitlines():
-        line = raw.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, _, value = line.removeprefix("export ").partition("=")
-        values[key.strip()] = value.strip().strip('"').strip("'")
-    return values
+    return {k: v for k, v in dotenv_values(env_file, encoding="utf-8").items() if v not in (None, "")}
 
 
 def env(name: str, default: str | None = None) -> str | None:

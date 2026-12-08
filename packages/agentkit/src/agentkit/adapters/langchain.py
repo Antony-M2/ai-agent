@@ -79,7 +79,34 @@ def embeddings(config: LLMConfig) -> Any:
     from langchain_google_genai import GoogleGenerativeAIEmbeddings
 
     key = config.api_key if config.provider is Provider.GEMINI else get_llm_config(provider="gemini").require_key()
-    return GoogleGenerativeAIEmbeddings(model=env("EMBEDDINGS_MODEL", "gemini-embedding-2"), api_key=key)
+    inner = GoogleGenerativeAIEmbeddings(model=env("EMBEDDINGS_MODEL", "gemini-embedding-2"), api_key=key)
+    return _rate_limited_embeddings_class()(inner)
+
+
+def _rate_limited_embeddings_class() -> type:
+    """``Embeddings`` wrapper that embeds in batches and waits out per-minute quotas instead of failing.
+
+    Gemini's free tier counts every text as one request (100 a minute), so indexing a few hundred
+    chunks needs several minutes; LangChain's Gemini embeddings have no retry of their own."""
+    from langchain_core.embeddings import Embeddings
+
+    from agentkit.adapters.common import call_with_rate_limit_retry
+
+    class RateLimitedEmbeddings(Embeddings):
+        def __init__(self, inner: Embeddings, batch_size: int = 50) -> None:
+            self.inner, self.batch_size = inner, batch_size
+
+        def embed_documents(self, texts: list[str]) -> list[list[float]]:
+            vectors: list[list[float]] = []
+            for start in range(0, len(texts), self.batch_size):
+                batch = texts[start:start + self.batch_size]
+                vectors += call_with_rate_limit_retry(lambda b=batch: self.inner.embed_documents(b), what="embeddings")
+            return vectors
+
+        def embed_query(self, text: str) -> list[float]:
+            return call_with_rate_limit_retry(lambda: self.inner.embed_query(text), what="embeddings")
+
+    return RateLimitedEmbeddings
 
 
 def structured_model(config: LLMConfig, schema: Any, **kwargs: Any) -> Any:

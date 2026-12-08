@@ -36,8 +36,9 @@ def load_documents(files: list[Path]) -> list[Document]:
                      excluded_embed_metadata_keys=[], excluded_llm_metadata_keys=[]) for f in files]
 
 
-def fingerprint(files: list[Path]) -> str:
-    digest = hashlib.sha256()
+def fingerprint(files: list[Path], embed_id: str = "") -> str:
+    """Hash of the corpus and the embedding model: a change to either rebuilds the index."""
+    digest = hashlib.sha256(embed_id.encode())
     for f in files:
         digest.update(str(f).encode() + f.read_bytes())
     return digest.hexdigest()
@@ -45,12 +46,12 @@ def fingerprint(files: list[Path]) -> str:
 
 def get_index() -> VectorStoreIndex:
     cfg = get_llm_config(AGENT, default_tier="fast")
-    Settings.embed_model = li.embed_model(cfg)
+    Settings.embed_model = embed = li.embed_model(cfg)
     files = corpus_files()
     if not files:
         raise FileNotFoundError("No markdown files found to index (set DOCS_RAG_DIR).")
     manifest = PERSIST / "manifest.json"
-    stamp = fingerprint(files)
+    stamp = fingerprint(files, f"{type(embed).__name__}:{embed.model_name}")
     if manifest.exists() and json.loads(manifest.read_text()).get("fingerprint") == stamp:
         return load_index_from_storage(StorageContext.from_defaults(persist_dir=str(PERSIST)))
     nodes = MarkdownNodeParser().get_nodes_from_documents(load_documents(files))
