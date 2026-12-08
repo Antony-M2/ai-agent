@@ -1,0 +1,113 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.13.13" # same uv as the dev container
+  FORCE_COLOR: "1"
+
+jobs:
+  lint:
+    name: Lint and generated files
+    # Pull requests from this repository are already tested by their push.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-suffix: lint
+      - run: uv sync --locked
+      - name: Ruff
+        run: uv run ruff check .
+      - name: Agent scaffolding and docs match catalog.toml
+        run: |
+          uv run hub scaffold
+          uv run hub docs
+          git diff --exit-code || { echo "::error::Run 'uv run hub scaffold && uv run hub docs' and commit the result."; exit 1; }
+
+  agentkit:
+    name: agentkit driver and live tools
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: packages/agentkit
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # higher GitHub API limits for the live tool tests
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-suffix: agentkit
+      - run: uv sync --locked
+      - name: Unit tests
+        run: uv run pytest -q -m "not live"
+      - name: Live tests of every tool against its public API
+        run: uv run pytest -q -m live
+
+  agents:
+    name: Agents (${{ matrix.stack }})
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        stack:
+          - langgraph
+          - langchain
+          - crewai
+          - openai-agents
+          - pydantic-ai
+          - llamaindex
+          - smolagents
+          - agno
+          - google-adk
+          - microsoft-agent-framework
+          - mcp
+          - dspy
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-suffix: ${{ matrix.stack }}
+      - run: uv sync --locked
+      - name: Create the agents' environments from their lock files
+        run: uv run hub sync ${{ matrix.stack }}
+      - name: Offline tests (no LLM key needed)
+        run: uv run hub test ${{ matrix.stack }}
+
+  devcontainer:
+    name: Dev container
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Build the dev container, run post-create, then test inside it
+        uses: devcontainers/ci@v0.3.1900000450
+        with:
+          imageName: ai-agent-devcontainer
+          push: never
+          runCmd: |
+            set -e
+            uv --version
+            uv run ruff check .
+            uv run hub test sql-analyst job-hunter-crew pdf-qa

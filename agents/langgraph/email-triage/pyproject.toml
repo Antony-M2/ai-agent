@@ -1,0 +1,42 @@
+[project]
+name = "email-triage"
+version = "1.0.0"
+description = "Classifies every email in a mailbox (.eml files), extracts action items and drafts replies, persisting state in SQLite."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "agentkit",
+    "langgraph==1.2.25",
+    "langchain==1.5.2",
+    "langchain-core==1.9.2",
+    "langchain-google-genai==4.5.4",
+    "langchain-openai==1.8.8",
+    "langchain-anthropic==1.9.0",
+    "langchain-groq==1.2.1",
+    "langchain-xai==1.4.1",
+]
+
+[project.scripts]
+email-triage = "email_triage.main:app"
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "pytest-asyncio==1.5.0"]
+
+[tool.uv.sources]
+agentkit = { path = "../../../packages/agentkit", editable = true }
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/email_triage"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["ignore::DeprecationWarning", "ignore::PendingDeprecationWarning"]
+markers = [
+    "live: calls a real public API over the network",
+    "llm: calls the configured LLM provider (needs an API key)",
+]

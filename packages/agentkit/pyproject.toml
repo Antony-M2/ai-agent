@@ -1,0 +1,35 @@
+[project]
+name = "agentkit"
+version = "1.0.0"
+description = "Common LLM driver, configuration and real-world tools shared by every agent in this repository."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    # A shared library declares compatible ranges; every agent pins exact versions in its uv.lock.
+    "pydantic>=2.12,<3",
+    "pydantic-settings>=2.10,<3",
+    "python-dotenv>=1.0,<2",
+    "httpx>=0.28,<1",
+    "tenacity>=8.2.3,<10",
+    "rich>=14,<16",
+    "typer>=0.20,<1",
+]
+
+[project.scripts]
+agentkit = "agentkit.cli:app"
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "pytest-asyncio==1.5.0", "ruff==0.17.6"]
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agentkit"]
+
+[tool.pytest.ini_options]
+markers = [
+    "live: calls a real public API over the network",
+    "llm: calls the configured LLM provider (needs an API key)",
+]

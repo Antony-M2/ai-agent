@@ -1,0 +1,6 @@
+# Deliberately outdated pins for the demo
+django==3.2.0
+requests==2.25.1
+jinja2==2.11.2
+pyyaml==5.3.1
+flask==2.3.3
