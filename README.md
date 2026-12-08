@@ -1,5 +1,7 @@
 # AI Agent Hub: 50 working AI agents across 12 frameworks
 
+[![CI](https://github.com/Antony-M2/ai-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/Antony-M2/ai-agent/actions/workflows/ci.yml)
+
 Fifty real, runnable AI agents, each in its own folder and uv project, built with the frameworks that Upwork clients
 ask for most. Every agent calls **real public APIs** (Wikipedia, arXiv, Open-Meteo, ECB rates, CoinGecko,
 GitHub, PyPI, OSV, openFDA, ClinicalTrials.gov, World Bank, Hacker News and more) and runs on **any LLM provider**
@@ -159,6 +161,7 @@ Each name links to its documentation page. ✅ means it was run end to end again
 
 ```text
 .devcontainer/          dev container (Python 3.14 + uv), stops when VS Code closes
+.github/workflows/      CI: lint, driver and tool tests, every agent's offline tests, dev container build
 agents/<framework>/<agent>/
     pyproject.toml      pinned dependencies + `<agent>` command      uv.lock   exact versions
     src/<package>/      agent.py (the agent), main.py (CLI), sample data generators

@@ -21,6 +21,19 @@ End-to-end tests use the provider in `.env`; with a free Gemini key run them a f
 model allows about 20 requests a day, and the RAG agents' first run spends a few hundred embedding requests
 (of 1,000 a day) to index the docs.
 
+## Continuous integration
+
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on every push, and on pull requests from forks:
+
+| Job | What it does |
+|---|---|
+| Lint and generated files | `ruff check`, and `hub scaffold` + `hub docs` must leave no diff (docs and scaffolding match `catalog.toml`) |
+| agentkit driver and live tools | The driver's unit tests and the live test of every tool against its public API |
+| Agents (one job per framework) | `hub sync` from the lock files (`--locked`, so a stale lock fails) and the offline tests |
+| Dev container | Builds `.devcontainer/` as committed, runs `post-create.sh` (all 50 environments), then lint and three agents' tests inside it |
+
+CI has no LLM key, so end-to-end runs (`hub test --llm`) stay manual.
+
 ## Status
 
 On 2026-12-08:
