@@ -1,0 +1,36 @@
+[project]
+name = "mcp-tools-server"
+version = "1.0.0"
+description = "A FastMCP server exposing weather, Wikipedia, FX, arXiv and vulnerability tools over stdio or HTTP for any MCP client (Claude, Cursor, VS Code)."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "agentkit",
+    "fastmcp==4.2.7",
+    "pydantic-ai-slim[google,openai,anthropic,groq,mcp]==2.79.0",
+]
+
+[project.scripts]
+mcp-tools-server = "mcp_tools_server.main:app"
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "pytest-asyncio==1.5.0"]
+
+[tool.uv.sources]
+agentkit = { path = "../../../packages/agentkit", editable = true }
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mcp_tools_server"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["ignore::DeprecationWarning", "ignore::PendingDeprecationWarning"]
+markers = [
+    "live: calls a real public API over the network",
+    "llm: calls the configured LLM provider (needs an API key)",
+]

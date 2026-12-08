@@ -1,0 +1,25 @@
+# secrets
+.env
+.env.*
+!.env.example
+# python / uv
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+build/
+dist/
+.cache/
+# agent runtime data
+**/.data/
+**/storage/
+*.sqlite
+*.sqlite3
+*.db
+!agents/**/data/*.db
+# editors / os
+.DS_Store
+.idea/

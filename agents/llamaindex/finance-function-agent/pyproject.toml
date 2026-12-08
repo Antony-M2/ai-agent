@@ -1,0 +1,41 @@
+[project]
+name = "finance-function-agent"
+version = "1.0.0"
+description = "A LlamaIndex FunctionAgent that converts currencies, pulls historical FX and macro indicators."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "agentkit",
+    "llama-index-core==0.14.26",
+    "llama-index-llms-google-genai==0.12.1",
+    "llama-index-llms-openai==0.9.1",
+    "llama-index-llms-anthropic==0.13.1",
+    "llama-index-llms-openai-like==0.9.0",
+    "llama-index-embeddings-google-genai==0.7.0",
+    "llama-index-embeddings-openai==0.8.0",
+]
+
+[project.scripts]
+finance-function-agent = "finance_function_agent.main:app"
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "pytest-asyncio==1.5.0"]
+
+[tool.uv.sources]
+agentkit = { path = "../../../packages/agentkit", editable = true }
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/finance_function_agent"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["ignore::DeprecationWarning", "ignore::PendingDeprecationWarning"]
+markers = [
+    "live: calls a real public API over the network",
+    "llm: calls the configured LLM provider (needs an API key)",
+]

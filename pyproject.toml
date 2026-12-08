@@ -1,0 +1,42 @@
+[project]
+name = "ai-agent-hub"
+version = "1.0.0"
+description = "50 production-style AI agents across the top Python agent frameworks, sharing one LLM driver."
+readme = "README.md"
+requires-python = ">=3.14"
+license = "MIT"
+dependencies = [
+    "typer==0.29.3",
+    "rich==15.0.0",
+]
+
+[project.scripts]
+hub = "hub.cli:app"
+
+[dependency-groups]
+dev = [
+    "ruff==0.17.6",
+    "pytest==9.2.0",
+    "pre-commit==4.7.0",
+]
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["hub"]
+
+[tool.uv]
+# Each agent is an independent uv project (own lockfile + venv) because frameworks pin
+# conflicting versions of shared libraries (e.g. google-genai). See docs/architecture.md.
+package = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+extend-exclude = [".cache"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003", "E501"]

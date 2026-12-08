@@ -1,0 +1,35 @@
+[project]
+name = "job-hunter-crew"
+version = "1.0.0"
+description = "Finds live remote jobs that match a candidate profile and writes tailored application notes."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "agentkit",
+    "crewai[google-genai,anthropic,litellm]==1.15.50",
+]
+
+[project.scripts]
+job-hunter-crew = "job_hunter_crew.main:app"
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "pytest-asyncio==1.5.0"]
+
+[tool.uv.sources]
+agentkit = { path = "../../../packages/agentkit", editable = true }
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/job_hunter_crew"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["ignore::DeprecationWarning", "ignore::PendingDeprecationWarning"]
+markers = [
+    "live: calls a real public API over the network",
+    "llm: calls the configured LLM provider (needs an API key)",
+]

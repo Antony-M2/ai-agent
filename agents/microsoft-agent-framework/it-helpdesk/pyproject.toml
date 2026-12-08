@@ -1,0 +1,36 @@
+[project]
+name = "it-helpdesk"
+version = "1.0.0"
+description = "Creates, searches and updates IT tickets in SQLite and suggests fixes from Stack Overflow."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "agentkit",
+    "agent-framework-core==1.26.0",
+    "agent-framework-openai==1.18.2",
+]
+
+[project.scripts]
+it-helpdesk = "it_helpdesk.main:app"
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "pytest-asyncio==1.5.0"]
+
+[tool.uv.sources]
+agentkit = { path = "../../../packages/agentkit", editable = true }
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/it_helpdesk"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["ignore::DeprecationWarning", "ignore::PendingDeprecationWarning"]
+markers = [
+    "live: calls a real public API over the network",
+    "llm: calls the configured LLM provider (needs an API key)",
+]
