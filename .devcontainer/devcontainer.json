@@ -20,26 +20,17 @@
   "forwardPorts": [8765],
   "portsAttributes": { "8765": { "label": "MCP tools server", "onAutoForward": "silent" } },
 
+  // Editor settings and debug configurations live in .vscode/ so they also apply outside the container.
   "customizations": {
     "vscode": {
       "extensions": [
         "ms-python.python",
+        "ms-python.debugpy",
         "ms-python.vscode-pylance",
         "charliermarsh.ruff",
         "tamasfe.even-better-toml",
         "redhat.vscode-yaml"
-      ],
-      "settings": {
-        "python.defaultInterpreterPath": "${containerWorkspaceFolder}/.venv/bin/python",
-        "python.terminal.activateEnvironment": false,
-        "python.testing.pytestEnabled": true,
-        "[python]": {
-          "editor.defaultFormatter": "charliermarsh.ruff",
-          "editor.codeActionsOnSave": { "source.organizeImports.ruff": "explicit" }
-        },
-        "files.exclude": { "**/__pycache__": true, "**/.pytest_cache": true, "**/.ruff_cache": true },
-        "search.exclude": { "**/.venv": true, ".cache": true, "**/uv.lock": true }
-      }
+      ]
     }
   }
 }

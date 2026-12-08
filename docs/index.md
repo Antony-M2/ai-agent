@@ -4,7 +4,7 @@
 
 50 agents across 12 frameworks. Every agent calls real public APIs and runs on any of the providers supported by the [agentkit driver](agentkit.md).
 
-Guides: [Architecture](architecture.md) · [agentkit LLM driver](agentkit.md) · [Tools reference](tools.md) · [Dev container](devcontainer.md) · [Testing](testing.md) · [Upwork demand research](upwork-research.md)
+Guides: [Architecture](architecture.md) · [agentkit LLM driver](agentkit.md) · [Tools reference](tools.md) · [Dev container](devcontainer.md) · [Testing](testing.md) · [Debugging](debugging.md) · [Upwork demand research](upwork-research.md)
 
 ## All agents
 
